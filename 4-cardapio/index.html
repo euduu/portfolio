@@ -44,6 +44,7 @@ h2{font:400 34px var(--t);margin:30px 0 12px}
 aside{position:sticky;top:76px;margin-top:26px;background:#fff;border:2px solid var(--molho);border-radius:6px 6px 0 0;padding:18px;
   max-height:calc(100vh - 92px);overflow:auto}
 aside h2{margin:0 0 6px}
+#pedido{scroll-margin-top:84px}
 .linha{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 0;border-bottom:2px dashed var(--linha);animation:entra .3s ease}
 @keyframes entra{from{opacity:0;transform:translateX(18px)}}
 .linha small{grid-column:1;opacity:.7}
@@ -58,6 +59,7 @@ aside h2{margin:0 0 6px}
 .par{display:grid;grid-template-columns:2fr 3fr;gap:8px}.par .campo{min-width:0}
 #avisoCep{display:block;margin:4px 4px 0;font-size:13px;opacity:.75}
 #avisoCep.ok{opacity:1;color:#2f6b17;font-weight:800}#avisoCep.erro{opacity:1;color:var(--tomate);font-weight:800}
+.nota{display:block;margin:0 4px;font-size:12px;opacity:.65}
 .atalho{background:none;border:0;padding:4px;font-weight:800;text-decoration:underline;color:var(--tomate)}
 #busca{background:var(--papel);border:2px solid var(--molho);border-radius:14px;padding:2px 10px 10px;margin-top:4px}
 #procurar{width:100%;margin-top:8px}
@@ -135,6 +137,7 @@ dialog::backdrop{background:#2b120ccc}
       <input class="campo" id="cep" placeholder="CEP" aria-label="CEP" inputmode="numeric" autocomplete="postal-code" maxlength="9">
       <small id="avisoCep" role="status">Digite o CEP que o endereço aparece sozinho.</small>
       <button type="button" class="atalho" id="naoSei" aria-expanded="false" aria-controls="busca">Não sei meu CEP</button>
+      <small class="nota">A busca usa o ViaCEP, um serviço de fora que recebe o CEP ou o endereço digitado.</small>
       <div id="busca" hidden>
         <div class="par">
           <select class="campo" id="uf" aria-label="Estado"><option value="">Estado</option></select>
@@ -152,7 +155,7 @@ dialog::backdrop{background:#2b120ccc}
       </div>
     </div>
     <select class="campo" id="pagamento" aria-label="Forma de pagamento"><option>Pix</option><option>Cartão na entrega</option><option>Dinheiro</option></select>
-    <input class="campo" id="troco" placeholder="Troco para quanto? (opcional)" aria-label="Troco para" inputmode="numeric" maxlength="6" hidden>
+    <input class="campo" id="troco" placeholder="Troco para quanto? (opcional)" aria-label="Troco para" inputmode="decimal" maxlength="8" hidden>
     <div class="soma"><span>Itens</span><span id="subtotal"></span></div>
     <div class="soma" id="linhaTaxa"><span>Taxa de entrega</span><span id="taxa"></span></div>
     <div class="soma total"><span>Total</span><span id="total"></span></div>
@@ -166,17 +169,17 @@ dialog::backdrop{background:#2b120ccc}
   <div class="monta">
     <div class="palco" id="palco"></div>
     <form class="escolhas" id="form" method="dialog">
-      <button class="fechar" value="nao" aria-label="Fechar">×</button>
+      <button type="button" class="fechar" aria-label="Fechar">×</button>
       <div class="cabeca"><h3 id="tituloMontar"></h3><small id="descricao"></small></div>
       <div class="rolar">
         <fieldset id="pontos"><legend>Ponto da carne</legend><div class="ponto" id="opcoesPonto"></div></fieldset>
         <fieldset><legend>Turbine seu lanche</legend><div class="fichas" id="extras"></div></fieldset>
       </div>
-      <div class="rodape"><button class="botao" value="sim" id="confirmar"></button></div>
+      <div class="rodape"><button class="botao" value="sim" id="confirmar" autofocus></button></div>
     </form>
   </div>
 </dialog>
-<script src="logica.js?v=4"></script>
+<script src="logica.js?v=5"></script>
 <script>
 const {reais, total, subtotal, adicionar, mudar, falta, mensagem, unitario, montar, mascaraCEP, rua, urlBusca, TAXA} = Pedido;
 const $ = id => document.getElementById(id);
@@ -279,10 +282,11 @@ function montagem(nova) {
   $('confirmar').textContent = 'Adicionar por ' + reais(unitario(item));
 }
 $('form').onchange = e => { if (e.target.name === 'extra') montagem(e.target.checked ? EXTRAS.find(x => x[0] === e.target.value)[2] : 'nada'); };
+document.querySelector('.fechar').onclick = () => $('montar').close();
 $('montar').onclose = () => { if ($('montar').returnValue === 'sim') por(escolhido()); $('montar').returnValue = ''; };
 
 function pedido() {
-  return {carrinho, nome: $('nome').value, cep: $('cep').value, endereco: $('endereco').value, numero: $('numero').value, complemento: $('complemento').value, pagamento: $('pagamento').value, troco: $('troco').value,
+  return {carrinho, nome: $('nome').value, cep: $('cep').value, endereco: $('endereco').value, numero: $('numero').value, complemento: $('complemento').value, cidade: soCidade, pagamento: $('pagamento').value, troco: $('troco').value,
     modo: document.querySelector('[name=modo]:checked').value};
 }
 function desenhar() {
@@ -325,17 +329,20 @@ async function procurar() {
   if (!url) return $('avisoBusca').textContent = 'Escolha o estado e escreva a cidade e a rua.';
   $('avisoBusca').textContent = 'Procurando...';
   try {
-    const lista = await (await fetch(url, {signal: AbortSignal.timeout(8000)})).json();
+    const lista = await viacep(url);
     if (vez !== pedidoBusca) return;
     if (!lista.length) return $('avisoBusca').textContent = 'Não achei essa rua. Confira o nome ou digite o endereço nos campos abaixo.';
-    $('avisoBusca').textContent = lista.length === 1 ? 'Achei um CEP. É este o seu?' : `Achei ${lista.length} CEPs. Toque no seu.`;
+    $('avisoBusca').textContent = lista.length === 1 ? 'Achei um CEP. É este o seu?'
+      : lista.length < 50 ? `Achei ${lista.length} CEPs. Toque no seu.`
+      : 'Mostrando só os 50 primeiros. Se o seu não estiver, escreva o nome da rua mais completo.';
     $('achados').replaceChildren(...lista.map(d => {
       const li = el('li'), b = el('button'), topo = el('b', 'CEP ' + d.cep);
       b.type = 'button'; topo.append(el('em', 'É este'));
       b.append(topo, el('span', rua(d)));
       if (d.complemento) b.append(el('span', d.complemento));
       b.onclick = () => {
-        $('cep').value = d.cep; consulta = d.cep.replace('-', ''); $('endereco').value = rua(d);
+        limparEndereco();
+        $('cep').value = d.cep; consulta = d.cep.replace('-', ''); usarEndereco(consulta, d);
         avisoCep('✓ CEP confirmado. Falta o número.', 'ok');
         mostrarBusca(false); desenhar(); $('numero').focus();
       };
@@ -348,34 +355,48 @@ async function procurar() {
 }
 $('procurar').onclick = procurar;
 $('busca').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') procurar(); });
-let consulta = '';
+const viacep = async url => (await fetch(url, {signal: AbortSignal.timeout(8000)})).json();
+// consulta: CEP no campo. veioDaConsulta: o endereço veio de uma consulta. cepDoNumero: de qual CEP são o número e o complemento.
+let consulta = '', veioDaConsulta = false, cepDoNumero = '', soCidade = '';
+function outroCep(cep) {
+  if (cepDoNumero && cepDoNumero !== cep) { $('numero').value = $('complemento').value = ''; cepDoNumero = ''; }
+}
+function limparEndereco() {
+  if (veioDaConsulta) $('endereco').value = '';
+  veioDaConsulta = false; soCidade = ''; $('endereco').placeholder = 'Rua, bairro e cidade';
+}
+function usarEndereco(cep, dados) {
+  outroCep(cep); cepDoNumero = cep; veioDaConsulta = true;
+  if (dados.logradouro) { $('endereco').value = rua(dados); return; }
+  // cidade com um CEP só: a rua quem escreve é a pessoa, e a cidade vai junto na mensagem
+  soCidade = rua(dados); $('endereco').value = ''; $('endereco').placeholder = 'Rua e bairro';
+}
 function avisoCep(texto, classe = '') { $('avisoCep').textContent = texto; $('avisoCep').className = classe; }
 $('cep').addEventListener('input', async () => {
   $('cep').value = mascaraCEP($('cep').value);
   const cep = $('cep').value.replace('-', '');
   if (cep === consulta) return;
   consulta = cep;
+  limparEndereco(); desenhar(); // o endereço do CEP anterior não vale para este
   if (cep.length < 8) return avisoCep('Digite o CEP que o endereço aparece sozinho.');
   avisoCep('Procurando o endereço...');
   try {
-    const resposta = await fetch(`https://viacep.com.br/ws/${cep}/json/`, {signal: AbortSignal.timeout(8000)});
-    const dados = await resposta.json();
+    const dados = await viacep(`https://viacep.com.br/ws/${cep}/json/`);
     if (cep !== consulta) return; // a pessoa já digitou outro CEP
-    const achado = rua(dados);
-    if (achado === null) { $('endereco').value = ''; return avisoCep('CEP não encontrado. Confira ou digite o endereço.', 'erro'); }
-    $('endereco').value = achado;
-    avisoCep(dados.logradouro ? '✓ Endereço encontrado. Falta o número.' : '✓ Cidade encontrada. Complete com a rua e o bairro.', 'ok');
+    if (rua(dados) === null) { outroCep(cep); return avisoCep('CEP não encontrado. Confira ou digite o endereço.', 'erro'); }
+    usarEndereco(cep, dados);
+    avisoCep(dados.logradouro ? '✓ Endereço encontrado. Falta o número.' : `✓ Cidade encontrada: ${soCidade}. Escreva a rua e o bairro.`, 'ok');
     $(dados.logradouro ? 'numero' : 'endereco').focus();
     desenhar();
   } catch {
     if (cep !== consulta) return;
-    consulta = '';
+    consulta = ''; outroCep(cep);
     avisoCep('Não consegui consultar o CEP agora. Digite o endereço.', 'erro');
   }
 });
 $('enviar').onclick = () => {
   const p = pedido();
-  if (falta(p)) return $('falta').textContent = falta(p);
+  if (falta(p)) { $('falta').textContent = falta(p); return $('falta').scrollIntoView({block: 'nearest'}); }
   window.open('https://wa.me/?text=' + encodeURIComponent(mensagem(p)), '_blank', 'noopener');
 };
 $('barra').onclick = () => $('pedido').scrollIntoView();
