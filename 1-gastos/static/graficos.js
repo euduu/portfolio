@@ -1,5 +1,6 @@
 // Gráficos interativos feitos em SVG, sem biblioteca nem internet.
 // Todo texto entra por textContent: o que foi digitado nunca vira HTML.
+// A caixinha que aparece ao passar o mouse em um gráfico.
 const dica = document.getElementById('dica');
 
 function esconderDica() { dica.hidden = true; }
@@ -50,6 +51,7 @@ function responsivo(alvo, desenho) {
   observador.observe(alvo);
 }
 
+// Cria uma peça de desenho (linha, círculo, texto).
 function svg(tag, atributos = {}, texto) {
   const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
   for (const [k, v] of Object.entries(atributos)) e.setAttribute(k, v);
@@ -60,6 +62,7 @@ function svg(tag, atributos = {}, texto) {
 // Valores em centavos.
 const curto = c => 'R$ ' + (c / 100).toLocaleString('pt-BR', {notation: 'compact', maximumFractionDigits: 1});
 
+// Escolhe números redondos para a régua do gráfico.
 function escala(maximo) {
   const bruto = (maximo || 10000) / 4, base = 10 ** Math.floor(Math.log10(bruto));
   const passo = [1, 2, 2.5, 5, 10].find(m => m * base >= bruto) * base;
@@ -67,6 +70,7 @@ function escala(maximo) {
   return {topo, marcas: Array.from({length: Math.round(topo / passo) + 1}, (_, i) => i * passo)};
 }
 
+// Desenha as linhas de fundo com os valores.
 function grade(raiz, marcas, y, esquerda, direita) {
   marcas.forEach(v => raiz.append(
     svg('line', {x1: esquerda, x2: direita, y1: y(v), y2: y(v), class: v ? 'linha-grade' : 'eixo'}),
@@ -80,6 +84,7 @@ function coluna(x, y, w, base, classe) {
     d: `M${x},${base}v${r - h}q0,${-r} ${r},${-r}h${w - 2 * r}q${r},0 ${r},${r}v${h - r}z`});
 }
 
+// Gráfico de colunas: entradas e gastos dos últimos 6 meses.
 function graficoMeses(alvo, historico, selecionado, aoClicar) {
   const nomes = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
   responsivo(alvo, largura => {
@@ -107,6 +112,7 @@ function graficoMeses(alvo, historico, selecionado, aoClicar) {
   });
 }
 
+// Gráfico de linha: quanto já foi gasto no mês, dia após dia.
 function graficoAcumulado(alvo, gastos, mes) {
   const [ano, m] = mes.split('-').map(Number);
   const dias = Array(new Date(ano, m, 0).getDate()).fill(0);

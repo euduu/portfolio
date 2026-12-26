@@ -1,3 +1,4 @@
+/* VISUAL DO CONTROLE FINANCEIRO. Explicações ficam entre barra e asterisco. O primeiro bloco é o tema claro, o segundo o escuro. */
 /* Cores: --s1 = gastos, --s2 = entradas (par validado para daltonismo).
    --o1..--o5 = tons de um só azul para a rosca, do maior para o menor valor. */
 :root{color-scheme:light;
@@ -9,6 +10,7 @@
   --s1:#338ced;--s2:#e76624;--bom:#53c556;--ruim:#eb6263;--brilho:rgba(51,140,237,.18);
   --o1:#b6d5f8;--o2:#84b9f3;--o3:#519ced;--o4:#2370cd;--o5:#1757ac;--o6:#4a5366}
 
+/* Base: letra, fundo e títulos. */
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;min-height:100vh;font:15px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--tx);background:var(--bg)}
@@ -26,6 +28,7 @@ small{color:var(--mu)}
 .fundo i:last-child{right:-18vmax;bottom:-24vmax;background:radial-gradient(circle,rgba(106,76,226,.17),transparent 65%);animation-delay:-9s}
 @keyframes vagar{to{transform:translate(9vmax,6vmax) scale(1.15)}}
 
+/* O menu do lado. */
 .lateral{position:fixed;inset:0 auto 0 0;width:232px;display:flex;flex-direction:column;gap:22px;padding:20px 14px;
   background:var(--card);border-right:1px solid var(--ln);backdrop-filter:blur(14px);z-index:5}
 .marca{display:flex;gap:11px;align-items:center}
@@ -41,10 +44,12 @@ nav button.on .ico{stroke:var(--s1)}
 .rodape{display:flex;gap:8px}
 .rodape .botao{flex:1;text-align:center}
 
+/* A área principal, o topo e a escolha do mês. */
 main{max-width:1180px;margin:0 auto;padding:22px 22px 60px;margin-left:max(232px,calc((100vw + 232px - 1180px) / 2))}
 .topo{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
 .periodo{display:flex;gap:4px}
 
+/* Caixas de texto e botões. */
 input,select,button,.botao{font:inherit;color:var(--tx);padding:9px 12px;border-radius:11px;border:1px solid var(--ln);background:var(--campo);
   transition:border-color .15s,background .15s,transform .15s,box-shadow .2s,color .15s}
 button,.botao{cursor:pointer;text-decoration:none}
@@ -58,6 +63,7 @@ label{display:flex;gap:8px;align-items:center}
 #fab{position:fixed;right:22px;bottom:22px;width:56px;height:56px;border-radius:50%;font-size:27px;line-height:1;padding:0;z-index:6;box-shadow:0 10px 28px rgba(0,0,0,.35)}
 #fab:hover{transform:scale(1.08) rotate(90deg)}
 
+/* Só a aba escolhida aparece. */
 .aba{display:none}
 .aba.on{display:block}
 .aba.on .card{animation:surgir .45s ease both}
@@ -69,6 +75,7 @@ label{display:flex;gap:8px;align-items:center}
 .card{position:relative;background:radial-gradient(420px circle at var(--mx,-500px) var(--my,-500px),var(--brilho),transparent 45%),var(--card);
   border:1px solid var(--ln);border-radius:18px;padding:18px;margin-bottom:14px;min-width:0;transition:border-color .2s,box-shadow .2s}
 .card:hover{border-color:color-mix(in srgb,var(--s1) 55%,var(--ln));box-shadow:0 12px 32px rgba(0,0,0,.18)}
+/* Como os quadros se arrumam na tela, e os números grandes. */
 .duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));gap:14px}
 .duas .card{margin:0}
 .grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(162px,100%),1fr));gap:14px;margin-bottom:14px}
@@ -82,6 +89,7 @@ label{display:flex;gap:8px;align-items:center}
 .faisca svg{display:block;width:100%;height:100%;overflow:visible}
 .faisca polyline{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
 
+/* Os anéis de porcentagem. */
 .anel{position:relative;display:grid;place-items:center;width:92px;height:92px;flex:none}
 .anel.grande{width:142px;height:142px}
 .anel svg{position:absolute;inset:0;transform:rotate(-90deg)}
@@ -94,6 +102,7 @@ label{display:flex;gap:8px;align-items:center}
 .anel b{display:block;font-size:22px}
 .anel.grande b{font-size:30px}
 
+/* Formulários e lista de lançamentos. */
 form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}
 #busca{width:100%}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
@@ -108,6 +117,7 @@ form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1
 .item b{font-variant-numeric:tabular-nums}
 .item button{padding:6px 10px;font-size:13px}
 
+/* A janela de novo lançamento. */
 dialog{width:min(440px,calc(100vw - 24px));color:var(--tx);background:var(--solido);border:1px solid var(--eixo);border-radius:20px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
 dialog[open]{animation:abrir .28s cubic-bezier(.2,.9,.3,1.2)}
 dialog::backdrop{background:rgba(3,6,12,.6);backdrop-filter:blur(5px)}
@@ -125,10 +135,12 @@ dialog .alternar,dialog .valorzao,dialog [name=descricao],#erroForm{grid-column:
 .alternar input:checked+span{background:var(--s1);color:#fff;font-weight:600}
 .alternar input:focus-visible+span{outline:2px solid var(--s1)}
 
+/* Avisos rápidos. */
 #avisos{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:20;pointer-events:none}
 #avisos div{padding:11px 18px;border-radius:12px;background:var(--solido);border:1px solid var(--bom);box-shadow:0 12px 30px rgba(0,0,0,.35);white-space:nowrap;animation:surgir .3s ease}
 #avisos div.erro{border-color:var(--critico)}
 
+/* Os gráficos. */
 .legenda{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:13px}
 .legenda i,.fatias i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;flex:none}
 .s1{background:var(--s1)}.s2{background:var(--s2)}
@@ -153,6 +165,7 @@ dialog .alternar,dialog .valorzao,dialog [name=descricao],#erroForm{grid-column:
 @keyframes aparecer{from{opacity:0}}
 .vazio{display:grid;place-items:center;min-height:180px;color:var(--mu)}
 
+/* O gráfico em rosca. */
 .rosca{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:10px}
 .rosca .centro{position:relative;width:180px;height:180px;margin:auto;flex:none}
 .rosca svg{width:100%;height:100%;overflow:visible;animation:girar .8s cubic-bezier(.2,.8,.2,1)}
@@ -172,6 +185,7 @@ table{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:ta
 th,td{text-align:right;padding:5px 4px;border-top:1px solid var(--ln)}
 th:first-child,td:first-child{text-align:left}
 
+/* Barras por pessoa, barrinhas de limite e metas. */
 .fila{display:grid;grid-template-columns:minmax(90px,34%) 1fr auto;gap:12px;align-items:center;width:100%;
   padding:8px 6px;text-align:left;background:transparent;border-color:transparent}
 div.fila:hover{background:var(--brilho);border-radius:10px}
@@ -191,6 +205,7 @@ button.fila.ativa{border-color:var(--s1);background:var(--brilho)}
 .metas .card{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .acoes{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 
+/* A caixinha que aparece sobre os gráficos. */
 #dica{position:fixed;z-index:10;pointer-events:none;min-width:140px;padding:10px 12px;border-radius:12px;font-size:13px;
   background:var(--solido);border:1px solid var(--eixo);box-shadow:0 10px 30px rgba(0,0,0,.35)}
 #dica .titulo{color:var(--mu);margin-bottom:4px}
@@ -198,9 +213,11 @@ button.fila.ativa{border-color:var(--s1);background:var(--brilho)}
 #dica .traco{width:12px;height:3px;border-radius:2px}
 #dica .lin span:last-child{color:var(--mu)}
 
+.aviso-demo{margin:0 0 12px;font-size:12px;color:var(--mu)}
 #enderecos{font-size:18px;font-weight:600;line-height:1.8}
 
 /* telas estreitas: o menu vai para baixo, como num app de celular */
+/* Ajustes para celular: o menu vai para baixo. */
 @media(max-width:900px){
   .lateral{position:static;width:auto;flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:12px 14px;border:0;background:none;backdrop-filter:none}
   nav{position:fixed;left:0;right:0;bottom:0;flex-direction:row;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:var(--solido);border-top:1px solid var(--ln);z-index:7}
@@ -221,4 +238,5 @@ button.fila.ativa{border-color:var(--s1);background:var(--brilho)}
   .fila{grid-template-columns:minmax(80px,32%) 1fr auto;gap:8px}
   dialog form{grid-template-columns:minmax(0,1fr)}
 }
+@media(max-width:400px){nav{padding-left:0;padding-right:0}nav button{font-size:9px}}
 @media(prefers-reduced-motion:reduce){*,*::before,::backdrop{animation:none!important;transition:none!important}}

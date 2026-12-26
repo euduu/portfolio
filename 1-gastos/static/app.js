@@ -1,3 +1,4 @@
+// CONTROLE FINANCEIRO: o que a tela faz. Primeiro, atalhos usados no arquivo todo. Os valores são guardados em centavos.
 const $ = s => document.querySelector(s);
 const form = $('#form'), janela = $('#janela');
 let estado, editando = null, tipoCarro = null, filtro = 'todos';
@@ -7,6 +8,7 @@ const hoje = () => new Date().toLocaleDateString('sv-SE');
 const dataBR = d => d.split('-').reverse().join('/');
 const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Transforma o que a pessoa digitou ("1.234,50") em centavos.
 function centavos(t) {
   t = String(t).replace(/[R$\s]/g, '');
   if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
@@ -25,9 +27,11 @@ function el(tag, texto, classe) {
 function botao(texto, acao, classe) {
   const b = el('button', texto, classe); b.type = 'button'; b.onclick = acao; return b;
 }
+// O desenhinho de cada categoria.
 const ICONES = {'Moradia': '🏠', 'Água/Luz/Internet': '💡', 'Mercado': '🛒', 'Carro': '🚗', 'Transporte': '🚌',
   'Saúde': '💊', 'Educação': '📚', 'Lazer': '🎮', 'Dívidas': '💳', 'Salário/Renda': '💰', 'Outros': '📦'};
 
+// Monta uma linha de lista: ícone, nome, detalhe e botões.
 function linha(categoria, titulo, detalhe, ...extras) {
   const i = el('div', null, 'item'), d = el('div', null, 'd'), icone = el('span', ICONES[categoria] || '📦', 'icone');
   icone.setAttribute('aria-hidden', 'true');
@@ -35,6 +39,7 @@ function linha(categoria, titulo, detalhe, ...extras) {
   i.append(icone, d, ...extras);
   return i;
 }
+// Monta a barrinha de quanto do limite já foi usado.
 function medidor(rotulo, valores, parte, total, situacao = '') {
   const d = el('div', null, 'medidor ' + situacao), topo = el('div', null, 'topo-medidor'), t = el('div', null, 'trilho'), i = el('i');
   i.style.width = Math.min(100, total ? parte / total * 100 : 0) + '%';
@@ -65,6 +70,7 @@ function contar(seletor, valor) {
   e.fim = setTimeout(terminar, 900);  // garante o valor certo mesmo com a janela em segundo plano
 }
 
+// Mostra o aviso rápido na tela.
 function aviso(texto, classe = '') {
   if (janela.open) { $('#erroForm').textContent = texto; return; }
   const a = el('div', texto, classe);
@@ -72,12 +78,14 @@ function aviso(texto, classe = '') {
   setTimeout(() => a.remove(), 2800);
 }
 
+// Conversa com o servidor. Se der errado, avisa.
 async function api(url, metodo = 'GET', corpo) {
   const r = await fetch(url, {method: metodo, headers: {'X-App': 'gastos', 'Content-Type': 'application/json'},
     body: corpo && JSON.stringify(corpo)});
   if (!r.ok) { aviso('Não deu certo. Confira os dados.', 'erro'); throw new Error(r.status); }
   return metodo === 'GET' ? r.json() : null;
 }
+// Busca os dados do mês escolhido e redesenha a tela.
 async function carregar() {
   estado = await api('/api/mes/' + $('#mes').value);
   desenhar();
@@ -87,15 +95,18 @@ async function enviar(url, metodo, corpo, mensagem) {
   if (mensagem) aviso(mensagem);
   await carregar();
 }
+// Excluir (perguntando antes) e marcar uma conta como paga.
 const excluir = (tipo, id, nome) => confirm(`Excluir "${nome}"?`) && enviar(`/api/${tipo}/${id}`, 'DELETE', undefined, 'Excluído.');
 const pagar = x => enviar('/api/lancamentos/' + x.id, 'PUT', {...x, pago: !x.pago}, x.pago ? 'Marcado como não pago.' : '✓ Conta paga!');
 
+// Soma os valores por categoria, pessoa ou tipo.
 function agrupar(lista, chave) {
   const t = {};
   lista.forEach(x => t[x[chave] || 'Sem nome'] = (t[x[chave] || 'Sem nome'] || 0) + x.valor);
   return Object.entries(t).sort((a, b) => b[1] - a[1]);
 }
 
+// Atalhos para trocar de aba, filtrar a lista e abrir outro mês.
 function irPara(aba) { document.querySelector(`nav button[data-aba="${aba}"]`).click(); }
 function marcarFiltro(nome) {
   filtro = nome;
@@ -104,6 +115,7 @@ function marcarFiltro(nome) {
 function filtrar(termo) { $('#busca').value = termo; marcarFiltro('gasto'); desenharLista(); irPara('lanc'); }
 function abrirMes(mes) { $('#mes').value = mes; $('#mes').onchange(); }
 
+// O CORAÇÃO DA TELA: calcula os totais e preenche o painel, os gráficos e as listas.
 function desenhar() {
   const {lancamentos: l, fixas, orcamentos, metas, historico} = estado;
   const mes = $('#mes').value;
@@ -118,6 +130,7 @@ function desenhar() {
   const gasto = atual ? soma(gastos.filter(x => x.data <= hoje())) : total;
   esconderDica();
 
+  // Preenche os quadros do topo.
   contar('#vSobra', sobra);
   nota('#nSobra', entradas ? (sobra < 0 ? '⚠ Você gastou mais do que entrou' : `${brl(entradas)} entraram, ${brl(total)} saíram`) : 'Sem entradas lançadas neste mês');
   const uso = entradas ? total / entradas : 0;
@@ -135,6 +148,7 @@ function desenhar() {
   $('#sEntradas').replaceChildren(faisca(historico.map(h => h.entradas), 'var(--s2)'));
   $('#sGastos').replaceChildren(faisca(historico.map(h => h.gastos), 'var(--s1)'));
 
+  // Desenha os gráficos e a tabela.
   graficoMeses($('#historico'), historico, mes, abrirMes);
   graficoAcumulado($('#acumulado'), gastos, mes);
   const cabecalho = el('tr');
@@ -144,6 +158,7 @@ function desenhar() {
     tr.append(...[h.mes.split('-').reverse().join('/'), brl(h.entradas), brl(h.gastos), brl(h.entradas - h.gastos)].map(t => el('td', t)));
     return tr;
   }));
+  // Rosca por categoria, próximas contas, gastos por pessoa e maiores gastos.
   preencher('#porCategoria', total ? rosca(agrupar(gastos, 'categoria'), total, filtrar) : [], 'Nenhum gasto neste mês.');
   preencher('#proximas', [...aPagar].sort((a, b) => a.data.localeCompare(b.data)).slice(0, 5).map(x =>
     linha(x.categoria, x.descricao, (x.data < hoje() ? '⚠ venceu ' : 'vence ') + dataBR(x.data),
@@ -155,12 +170,14 @@ function desenhar() {
   desenharLista();
   desenharCarro();
 
+  // Aba Orçamentos.
   preencher('#orcamentos', orcamentos.map(o => {
     const usado = soma(gastos.filter(x => x.categoria === o.categoria)), u = usado / o.limite;
     return medidor(`${ICONES[o.categoria]} ${o.categoria}${u > 1 ? ' · ⚠ Estourou' : u >= .8 ? ' · ⚠ Perto do limite' : ''}`,
       `${brl(usado)} de ${brl(o.limite)}`, usado, o.limite, u > 1 ? 'estouro' : u >= .8 ? 'aviso' : '');
   }), 'Nenhum limite definido.');
 
+  // Aba Metas.
   preencher('#listaMetas', metas.map(meta => {
     const c = el('div', null, 'card'), feito = meta.guardado / meta.alvo, acoes = el('div', null, 'acoes');
     acoes.append(botao('Guardar/retirar', () => {
@@ -172,10 +189,12 @@ function desenhar() {
     return c;
   }), 'Nenhuma meta criada.');
 
+  // Aba Contas fixas.
   preencher('#listaFixas', fixas.map(f => linha(f.categoria, f.descricao, `Todo dia ${f.dia} · ${f.categoria}`,
     el('b', brl(f.valor)), botao('Parar de repetir', () => excluir('fixas', f.id, f.descricao)))), 'Nenhuma conta fixa.');
 }
 
+// Aba Carro.
 function desenharCarro() {
   const lista = estado.lancamentos.filter(x => x.tipo === 'gasto' && x.categoria === 'Carro');
   const total = lista.reduce((s, x) => s + x.valor, 0), ano = $('#mes').value.slice(0, 4);
@@ -197,6 +216,7 @@ function limparCarro() {
   const mes = $('#mes').value;
   formCarro.data.value = hoje().startsWith(mes) ? hoje() : mes + '-01';
 }
+// Salvar um gasto do carro.
 formCarro.onsubmit = async e => {
   e.preventDefault();
   const d = Object.fromEntries(new FormData(formCarro));
@@ -256,6 +276,7 @@ function editar(x) {
   $('#tituloForm').textContent = 'Editando lançamento';
   janela.showModal();
 }
+// Salvar o que foi preenchido na janela.
 form.onsubmit = async e => {
   e.preventDefault();
   const d = Object.fromEntries(new FormData(form));
@@ -267,6 +288,7 @@ form.onsubmit = async e => {
   $('#mes').value = d.data.slice(0, 7);
   limparCarro(); await carregar();
 };
+// Salvar um limite ou criar uma meta.
 $('#formOrc').onsubmit = async e => {
   e.preventDefault(); const f = e.target;
   const v = centavos(f.limite.value);
@@ -278,6 +300,7 @@ $('#formMeta').onsubmit = async e => {
   await enviar('/api/metas', 'POST', {nome: f.nome.value, alvo: centavos(f.alvo.value)}, '✓ Meta criada.'); f.reset();
 };
 
+// Ligações dos botões: abas, filtros, novo lançamento, atalho da tecla N.
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   document.querySelectorAll('nav button, .aba').forEach(x => x.classList.remove('on'));
   b.classList.add('on'); $('#' + b.dataset.aba).classList.add('on');
@@ -291,6 +314,7 @@ addEventListener('keydown', e => {
   if (e.key.toLowerCase() !== 'n' || e.ctrlKey || e.metaKey || e.altKey || janela.open || e.target.closest('input, select, textarea')) return;
   e.preventDefault(); novo();
 });
+// Efeito do brilho que segue o mouse nos cartões.
 addEventListener('pointermove', e => {
   const c = e.target.closest?.('.card');
   if (!c) return;
@@ -298,6 +322,7 @@ addEventListener('pointermove', e => {
   c.style.setProperty('--mx', e.clientX - r.x + 'px');
   c.style.setProperty('--my', e.clientY - r.y + 'px');
 }, {passive: true});
+// Setas para mudar de mês, tema claro ou escuro e busca.
 function andarMes(passo) {
   const [a, m] = $('#mes').value.split('-').map(Number);
   abrirMes(new Date(a, m - 1 + passo, 1).toLocaleDateString('sv-SE').slice(0, 7));
@@ -327,5 +352,6 @@ if (ligarAcesso) {
   verAcesso();
 }
 
+// Começa aqui: abre no mês de hoje.
 $('#mes').value = hoje().slice(0, 7);
 limparCarro(); carregar();
