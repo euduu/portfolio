@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sites e sistemas para o comércio de bairro</title>
-<meta name="description" content="Cinco projetos de demonstração funcionando: cardápio, agendamento, painel de vendas, controle financeiro e site.">
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&family=Lilita+One&family=Limelight&display=swap" rel="stylesheet">
+<meta name="description" content="Seis projetos de demonstração funcionando: cardápio em realidade aumentada, cardápio, agendamento, painel de vendas, controle financeiro e site.">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Cormorant+Garamond:wght@500&family=Figtree:wght@400;600;800&family=Lilita+One&family=Limelight&display=swap" rel="stylesheet">
 <!-- PÁGINA INICIAL DO PORTFÓLIO. Primeiro o visual (cores e tamanhos), depois o conteúdo, e no fim o comportamento. -->
 <style>
 /* As cores e a letra usadas na página inteira. Mudando aqui, muda em todo lugar. */
@@ -89,12 +89,12 @@ footer small{display:block;margin-top:26px;opacity:.6}
 <header class="ceu">
   <div class="intro">
     <h1>Seu negócio <em>de portas abertas</em> na internet</h1>
-    <p>Faço sites e sistemas para o comércio de bairro. Estes cinco estão funcionando: escolha uma porta, entre e mexa à vontade.</p>
+    <p>Faço sites e sistemas para o comércio de bairro. Estes seis estão funcionando: escolha uma porta, entre e mexa à vontade.</p>
   </div>
   <nav class="rua" id="rua" aria-label="Projetos"></nav>
   <div class="calcada"></div>
 </header>
-<!-- Aqui entram as cinco apresentações de projeto. -->
+<!-- Aqui entram as seis apresentações de projeto. -->
 <main id="projetos"></main>
 <!-- Os três passos de como você trabalha. -->
 <section class="como">
@@ -115,6 +115,7 @@ footer small{display:block;margin-top:26px;opacity:.6}
 // Ilustrações das vitrines
 // Os desenhos que aparecem na janela de cada loja.
 const ARTE = {
+  casanorte: '<rect width="200" height="140" fill="#0e0c0a"/><g fill="none" stroke="#b8995a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M76 26h48l-4 30q-3 24-20 24t-20-24z"/><path d="M100 80v32M80 114h40"/><path d="M80 52h40q-4 20-20 20t-20-20z" fill="#6d1522" stroke="none"/></g>',
   cardapio: '<g stroke="#14112b" stroke-width="4" stroke-linejoin="round"><path d="M45 55q0-34 55-34t55 34z" fill="#eda544"/><path d="M40 58h120l-8 8-16-2-8 14-9-13H48z" fill="#ffc21c"/><rect x="42" y="68" width="116" height="17" rx="8" fill="#6b3418"/><path d="M45 88h110v5q0 11-14 11H59q-14 0-14-11z" fill="#e09a3e"/></g>',
   agenda: '<g stroke="#14112b" stroke-width="4"><rect x="48" y="24" width="104" height="92" rx="10" fill="#fbf9f2"/><path d="M48 48h104" /><rect x="48" y="24" width="104" height="24" rx="10" fill="#e8402a"/><path d="M72 14v20M128 14v20" stroke-linecap="round"/></g><g fill="#c9c3da"><rect x="62" y="60" width="18" height="14"/><rect x="91" y="60" width="18" height="14"/><rect x="120" y="60" width="18" height="14"/><rect x="62" y="86" width="18" height="14"/><rect x="120" y="86" width="18" height="14"/></g><rect x="88" y="82" width="24" height="22" rx="4" fill="#1fa66a"/><path d="M93 93l5 5 9-10" fill="none" stroke="#fff" stroke-width="4"/>',
   painel: '<rect x="40" y="22" width="120" height="96" rx="10" fill="#fbf9f2" stroke="#14112b" stroke-width="4"/><g fill="#c98500"><rect x="56" y="78" width="17" height="26"/><rect x="80" y="62" width="17" height="42"/><rect x="104" y="70" width="17" height="34"/><rect x="128" y="42" width="17" height="62"/></g><path d="M56 60l33-20 24 10 32-22" fill="none" stroke="#e8402a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -124,6 +125,10 @@ const ARTE = {
 // [id, placa, fonte, parede, friso, altura, título, texto, o que tentar, como foi feito, pasta, fundo, texto, marca]
 // A LISTA DOS PROJETOS: nome, cores, textos e onde fica cada um. Para mudar um texto, é aqui.
 const PROJETOS = [
+  {id: 'casanorte', placa: 'Casa Norte', fonte: '"Cormorant Garamond"', parede: '#2a231c', friso: '#b8995a', alto: 24,
+    titulo: 'O prato na mesa antes do pedido', nome: 'Cardápio em realidade aumentada', src: '6-cardapio-ar/index.html', fundo: '#0e0c0a', texto: '#f1e9da', marca: '#b8995a', abre: 'celular',
+    sobre: 'Em restaurante caro, o cliente quer saber o que vem antes de pedir. Aqui ele vê o item em tamanho real na mesa.',
+    tente: ['Em "Bebidas", toque em "Ver na sua mesa"', 'Abra no celular para usar a câmera', 'Faça uma reserva'], feito: 'Modelos 3D no próprio navegador, sem instalar aplicativo.'},
   {id: 'cardapio', placa: 'Lanches da Praça', fonte: '"Lilita One"', parede: '#ffc21c', friso: '#c22a1b', alto: 30,
     titulo: 'Cardápio que monta o lanche', nome: 'Cardápio digital', src: '4-cardapio/index.html', fundo: '#c22a1b', texto: '#fbf9f2', marca: '#ffc21c', abre: 'celular',
     sobre: 'Pedido por mensagem chega pela metade. Aqui o cliente monta, vê o preço e envia tudo pronto.',

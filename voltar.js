@@ -6,14 +6,15 @@
   // Se a página está aparecendo dentro da vitrine, não coloca a barra.
   if (window.top !== window || /[?&]limpo/.test(location.search)) return;
   // De qual pasta é cada projeto, para o botão voltar na parte certa da página inicial.
-  const secoes = {'1-gastos': 'gastos', '2-barbearia': 'barbearia', '3-agendamento': 'agenda', '4-cardapio': 'cardapio', '5-painel-vendas': 'painel'};
+  const secoes = {'1-gastos': 'gastos', '2-barbearia': 'barbearia', '3-agendamento': 'agenda', '4-cardapio': 'cardapio', '5-painel-vendas': 'painel', '6-cardapio-ar': 'casanorte'};
   const pasta = location.pathname.split('/').find(p => secoes[p]);
   // [fundo da barra, fundo do botão, texto do botão]: as cores que cada projeto já define
   // Cores da barra em cada projeto, para combinar com o site.
   const cores = {
     '1-gastos': ['var(--solido)', 'var(--s1)', '#fff'], // acompanha o tema claro ou escuro
     '2-barbearia': ['var(--noite)', 'var(--latao)', 'var(--noite)'], '3-agendamento': ['var(--noite)', 'var(--latao)', 'var(--noite)'],
-    '4-cardapio': ['var(--tomate)', 'var(--mostarda)', 'var(--molho)'], '5-painel-vendas': ['var(--fundo)', 'var(--serie)', 'var(--fundo)']};
+    '4-cardapio': ['var(--tomate)', 'var(--mostarda)', 'var(--molho)'], '5-painel-vendas': ['var(--fundo)', 'var(--serie)', 'var(--fundo)'],
+    '6-cardapio-ar': ['var(--fundo)', 'var(--ouro)', 'var(--fundo)']};
   const [fundo, botao, texto] = cores[pasta] || ['#222', '#eee', '#111'];
   // O visual da barra: tamanho, posição e formato do botão.
   const estilo = document.createElement('style');
