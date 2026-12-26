@@ -1,0 +1,145 @@
+/* A sala é de couro bordô. A mesa é de linho branco, e só o que está em 3D fica sobre ela. */
+@font-face{font-family:Caslon;src:url(fontes/caslon.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:Ysabeau;src:url(fontes/ysabeau.woff2) format("woff2");font-weight:100 1000;font-display:swap}
+/* --fundo e --ouro mantêm o nome porque o voltar.js do portfólio usa os dois. */
+:root{--fundo:#2b0d0f;--couro:#3c1719;--costura:#643436;--texto:#f3eeea;--fraco:#c9adaa;--linho:#e6e5e1;--vinho:#4a1216;--ouro:var(--linho);
+  --t:Caslon,"Libre Caslon Text",Georgia,serif;--topo:0px;--pe:calc(62px + env(safe-area-inset-bottom));--lado:22px;
+  --pano:repeating-linear-gradient(0deg,#5a504805 0 1px,#0000 1px 3px),repeating-linear-gradient(90deg,#5a504806 0 1px,#0000 1px 3px),linear-gradient(#efeeeb,#dcdad5)}
+body:has(>.voltar){--topo:44px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;background:var(--fundo);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fundo);color:var(--texto);font:450 17px/1.5 Ysabeau,"Segoe UI",sans-serif;padding-bottom:var(--pe)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--t);font-weight:400;text-wrap:balance}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--texto);outline-offset:3px}
+.botao{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border:0;border-radius:4px;background:var(--linho);color:var(--vinho);font-weight:650;text-decoration:none}
+.botao:active{transform:scale(.98)}
+.preco{font:400 1em/1 var(--t);white-space:nowrap}
+
+/* A mesa: capa do cardápio, que passa de lado */
+#mesa{position:relative;display:flex;flex-direction:column;height:calc(100svh - var(--topo) - var(--pe));min-height:540px;max-height:860px;background:var(--pano);color:var(--vinho);overflow:hidden}
+#mesa :focus-visible,#toalha:focus-visible{outline-color:var(--vinho);outline-offset:-4px}
+.marca{display:flex;justify-content:space-between;align-items:baseline;padding:18px var(--lado) 0}
+.marca h1{font-size:26px;line-height:1}
+.lema{font:400 clamp(38px,11.4vw,52px)/1 var(--t);letter-spacing:-.012em;padding:26px var(--lado) 0;max-width:10.5em;text-wrap:balance}
+#toalha{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+#toalha::-webkit-scrollbar{display:none}
+.lugar{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;min-height:0;padding:12px var(--lado) 0}
+.lugar img{flex:1;min-height:0;width:100%;object-fit:contain;cursor:pointer}
+.lugar .linha{padding:14px 0 12px}
+.lugar .botao{width:100%;background:var(--vinho);color:#fff}
+.linha{display:flex;justify-content:space-between;align-items:baseline;gap:16px;font-size:25px}
+.linha h2{font-size:1em;line-height:1.1}
+#marcas{display:flex;justify-content:center;gap:8px;height:26px;align-items:center}
+#marcas i{width:6px;height:6px;border-radius:50%;background:var(--vinho);opacity:.28}
+#marcas i.aqui{opacity:1}
+.nota{text-align:center;font-size:14px;line-height:1;padding-bottom:14px}
+
+/* Seções presas no topo */
+.secoes{position:sticky;top:var(--topo);z-index:5;display:flex;align-items:center;background:var(--fundo);border-bottom:1px solid var(--costura)}
+#secoes{flex:1;display:flex;justify-content:space-between;overflow-x:auto;scrollbar-width:none;padding:0 calc(var(--lado) - 6px)}
+#secoes a{padding:0 6px;line-height:52px;color:var(--fraco);text-decoration:none;white-space:nowrap;box-shadow:inset 0 0 0 var(--texto)}
+#secoes a.aqui{color:var(--texto);box-shadow:inset 0 -2px 0 var(--texto)}
+#secoes a:focus-visible{outline-offset:-3px}
+.reservar{display:none}
+
+/* Os pratos */
+#cardapio{scroll-margin-top:calc(var(--topo) + 40px)}
+#cardapio section{padding:52px var(--lado) 8px}
+#cardapio>section[id]{scroll-margin-top:calc(var(--topo) + 40px)!important}
+#cardapio h2,#reserva h2{font-size:46px;line-height:1;letter-spacing:-.012em;margin-bottom:14px}
+article{display:grid;grid-template-columns:1fr auto;column-gap:18px;padding:22px 0 24px}
+article+article{border-top:1px solid var(--costura)}
+h3{font-size:25px;line-height:1.12}
+article .preco{font-size:22px;line-height:28px;grid-column:2;grid-row:1}
+article p{grid-column:1/-1;color:var(--fraco);margin-top:5px;max-width:34em}
+article .harmonia{color:var(--texto)}
+article .botao{justify-self:start;margin-top:16px;min-height:46px}
+/* Quem tem 3D ganha um pedaço da toalha */
+article.em3d{grid-template-columns:1fr 116px}
+article.em3d .preco{grid-column:1;grid-row:auto;margin-top:8px}
+article.em3d p,article.em3d .botao{grid-column:1}
+article .capa{grid-column:2;grid-row:1/span 5;width:116px;height:158px;padding:10px;border:0;border-radius:4px;background:var(--pano)}
+.capa img{display:block;width:100%;height:100%;object-fit:contain}
+/* A brasa é a casa: fala mais alto */
+#da-brasa{background:var(--couro)}
+#da-brasa h3{font-size:36px;line-height:1.05}
+#da-brasa .preco{font-size:27px;line-height:38px}
+#da-brasa article{padding:26px 0 30px}
+#sobremesa{padding-top:60px}
+
+/* Reserva */
+#reserva{padding:64px var(--lado) 48px;scroll-margin-top:calc(var(--topo) + 20px)}
+#form{display:grid;gap:24px;margin-top:26px}
+.campo,legend{color:var(--fraco)}
+input:not([type=radio]){display:block;width:100%;min-width:0;height:50px;margin-top:6px;padding:0 14px;background:var(--couro);border:1px solid #946264;border-radius:4px;color:var(--texto);color-scheme:dark;-webkit-appearance:none;appearance:none}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend{padding:0 0 6px}
+.opcoes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.opcoes label{position:relative}
+.opcoes input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.opcoes span{display:grid;place-items:center;height:46px;border:1px solid #946264;border-radius:4px;font-variant-numeric:tabular-nums}
+.opcoes input:checked+span{background:var(--linho);border-color:var(--linho);color:var(--vinho);font-weight:650}
+.opcoes input:focus-visible+span{outline:2px solid var(--texto);outline-offset:3px}
+#falta{color:#ffc2ae;min-height:1.5em;margin:-8px 0 -12px}
+footer{padding:28px var(--lado) 36px;border-top:1px solid var(--costura);color:var(--fraco);font-size:15px}
+footer p{max-width:38em}
+footer a{color:var(--texto)}
+
+/* Barra do polegar */
+.barra{position:fixed;inset:auto 0 0;z-index:10;height:var(--pe);padding-bottom:env(safe-area-inset-bottom);background:var(--fundo);border-top:1px solid var(--costura)}
+.barra nav{display:grid;grid-template-columns:repeat(3,1fr);height:61px}
+.barra a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--fraco);text-decoration:none;font-size:14px;line-height:1.2}
+.barra a.aqui{color:var(--texto);font-weight:650}
+.barra a:focus-visible{outline-offset:-4px}
+
+/* A folha com o 3D sobe do pé da tela */
+dialog{width:100%;max-width:none;height:calc(100dvh - 20px);max-height:none;margin:auto 0 0;padding:0;border:0;border-radius:14px 14px 0 0;background:var(--linho);color:var(--vinho);overflow:hidden}
+dialog[open]{display:flex;flex-direction:column;animation:sobe .32s cubic-bezier(.2,.8,.2,1)}
+dialog::backdrop{background:#160506cc}
+@keyframes sobe{from{transform:translateY(100%)}}
+dialog :focus-visible{outline-color:var(--vinho)}
+dialog form{position:absolute;top:10px;right:10px;z-index:2}
+.fechar{display:grid;place-items:center;width:46px;height:46px;border:0;border-radius:50%;background:#ffffffb3;color:var(--vinho)}
+model-viewer{display:block;flex:1;min-height:0;width:100%;height:auto;background:var(--pano);--poster-color:transparent}
+#ver{width:100%;margin:12px 0 10px;background:var(--vinho);color:#fff}
+.ficha{background:#f6f5f3;padding:20px var(--lado) calc(20px + env(safe-area-inset-bottom))}
+.ficha .linha{font-size:30px}
+.ficha #texto{margin-top:6px}
+#aviso{min-height:1.5em;font-weight:600}
+.ficha small{font-size:14px}
+
+/* Tablet deitado e computador: a mesa fica à esquerda e o cardápio passa à direita */
+@media(min-width:900px){
+  :root{--pe:0px;--lado:clamp(32px,4.5vw,72px)}
+  .barra{display:none}
+  .casa{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+  #mesa{position:sticky;top:var(--topo);height:calc(100vh - var(--topo));max-height:none;align-self:start}
+  .marca{padding-top:28px}
+  .marca h1{font-size:30px}
+  .lema{font-size:clamp(46px,4.7vw,72px);padding-top:32px}
+  .lugar .linha{font-size:30px}
+  #secoes{justify-content:flex-start;gap:20px}
+  #secoes a{line-height:64px}
+  .reservar{display:block;margin-right:var(--lado);padding:0 20px;line-height:44px;border-radius:4px;background:var(--linho);color:var(--vinho);font-weight:650;text-decoration:none}
+  #cardapio h2,#reserva h2{font-size:58px}
+  h3{font-size:29px}
+  #da-brasa h3{font-size:44px}
+  #da-brasa .preco{font-size:32px;line-height:46px}
+  #form{grid-template-columns:1fr 1fr}
+  #form fieldset,#falta,#form>.botao{grid-column:1/-1}
+  #pessoas{grid-template-columns:repeat(8,1fr)}
+  #horas{grid-template-columns:repeat(7,1fr)}
+  dialog{width:min(920px,100% - 64px);height:min(640px,100dvh - 64px);margin:auto;border-radius:8px}
+  dialog[open]{flex-direction:row}
+  .ficha{width:320px;padding:84px 32px 32px}
+  .ficha .linha{flex-direction:column;gap:10px;font-size:36px}
+  .ficha .preco{font-size:26px}
+  .ficha #texto{margin-top:18px}
+}
+@media(hover:hover){.botao:hover,.reservar:hover{background:#fff}.lugar .botao:hover,#ver:hover{background:#6a1d22}#secoes a:hover,.barra a:hover{color:var(--texto)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important}}

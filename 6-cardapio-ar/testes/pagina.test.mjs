@@ -7,8 +7,8 @@ const mensagemReserva = require('../reserva.js');
 
 const cheia = {nome: 'Ana', data: '2027-01-10', hora: '20:00', pessoas: '2'};
 
-test('o cardápio tem os 8 itens do projeto', () => {
-  assert.deepEqual(ITENS.map(i => i.id), ['tabua', 'linguica', 'ancho', 'picanha', 'costela', 'bolo', 'suco', 'vinho']);
+test('o cardápio tem os 7 itens pedidos', () => {
+  assert.deepEqual(ITENS.map(i => i.id), ['ancho', 'picanha', 'costela', 'burger', 'frango', 'suco', 'jarra']);
 });
 test('reserva sem nome, data ou horário diz o que falta', () => {
   assert.equal(mensagemReserva({...cheia, nome: '  '}, '2026-12-26').falta, 'Escreva seu nome.');

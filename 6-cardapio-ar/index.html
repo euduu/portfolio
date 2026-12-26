@@ -1,129 +1,64 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Casa Norte: carnes na brasa (demonstração)</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#2b0d0f">
+<link rel="preload" href="fontes/caslon.woff2" as="font" type="font/woff2" crossorigin>
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"></script>
-<style>
-:root{--fundo:#0e0c0a;--texto:#f1e9da;--ouro:#b8995a;--fraco:#a89f8f;--linha:#b8995a33;--t:"Cormorant Garamond",Georgia,serif}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--fundo);color:var(--texto);font:300 16px/1.7 Jost,"Segoe UI",sans-serif}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:2px solid var(--ouro);outline-offset:3px}
-header{min-height:70vh;display:grid;place-content:center;text-align:center;padding:64px 24px;background:radial-gradient(70% 55% at 50% 100%,#3a1d0d55,#0000)}
-h1{font:400 clamp(52px,12vw,128px)/1 var(--t);letter-spacing:.14em;margin:0;text-transform:uppercase}
-.olho{color:var(--ouro);letter-spacing:.42em;text-transform:uppercase;font-size:12px;margin:0 0 20px}
-header p.lema{font:italic 400 24px/1.4 var(--t);color:var(--fraco);margin:24px 0 36px}
-.botao{display:inline-block;background:none;border:1px solid var(--ouro);color:var(--texto);padding:13px 30px;letter-spacing:.2em;text-transform:uppercase;font-size:12px;text-decoration:none}
-.botao:hover{background:var(--ouro);color:var(--fundo)}
-main{max-width:760px;margin:auto;padding:0 24px}
-h2{font:400 clamp(30px,6vw,42px)/1.2 var(--t);text-align:center;margin:96px 0 24px;color:var(--ouro)}
-article{display:grid;grid-template-columns:1fr auto;gap:2px 24px;padding:32px 0;border-bottom:1px solid var(--linha)}
-h3{font:500 27px/1.25 var(--t);margin:0}
-.preco{font:400 24px var(--t);color:var(--ouro);white-space:nowrap}
-article p{grid-column:1/-1;margin:0;color:var(--fraco)}
-article .harmonia{font:italic 400 18px var(--t)}
-article button{grid-column:1;justify-self:start;margin-top:14px}
-#reserva{margin:112px 0 64px;text-align:center}
-#reserva form{display:grid;grid-template-columns:1fr 1fr;gap:16px;text-align:left}
-label{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--fraco)}
-input,select{display:block;width:100%;margin-top:6px;background:#181410;border:1px solid var(--linha);padding:12px;color-scheme:dark}
-#reserva form .botao,#falta{grid-column:1/-1}
-#falta{color:#e8a58c;min-height:1.7em;margin:0}
-footer{text-align:center;color:var(--fraco);font-size:13px;padding:32px 24px 56px;border-top:1px solid var(--linha)}
-footer a,dialog a{color:var(--ouro)}
-dialog{width:min(560px,100% - 24px);padding:0;background:#15120f;color:var(--texto);border:1px solid var(--linha)}
-dialog::backdrop{background:#000c}
-model-viewer{display:block;width:100%;height:min(60vh,460px);background:radial-gradient(#2a231c,#15120f)}
-.ficha{padding:20px 24px 24px;text-align:center}
-.ficha small{display:block;color:var(--fraco);margin:6px 0 16px}
-#ver{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);white-space:nowrap;background:var(--fundo)}
-@media(max-width:520px){#reserva form{grid-template-columns:1fr}}
-</style>
+<link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-<header>
-  <p class="olho">Carnes na brasa</p>
-  <h1>Casa Norte</h1>
-  <p class="lema">Veja cada prato na sua mesa antes de pedir.</p>
-  <div><a class="botao" href="#reserva">Reservar uma mesa</a></div>
-</header>
-<main>
-  <div id="cardapio"></div>
-  <section id="reserva">
-    <h2>Reservar uma mesa</h2>
-    <form id="form" novalidate>
-      <label>Nome<input name="nome" maxlength="60" autocomplete="name"></label>
-      <label>Pessoas<select name="pessoas"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
-      <label>Data<input name="data" type="date"></label>
-      <label>Horário<select name="hora"><option value="">Escolha</option><option>19:00</option><option>19:30</option><option>20:00</option><option>20:30</option><option>21:00</option><option>21:30</option><option>22:00</option></select></label>
-      <p id="falta" role="status"></p>
-      <button class="botao">Reservar pelo WhatsApp</button>
-    </form>
-  </section>
-</main>
-<footer>
-  <p>Demonstração. A Casa Norte é um restaurante fictício. Imagem ilustrativa: os modelos 3D não são fotos dos pratos.</p>
-  <div id="creditos"></div>
-</footer>
+<div class="casa">
+  <header id="mesa">
+    <div class="marca"><h1>Casa Norte</h1><p>Carnes na brasa</p></div>
+    <p class="lema">Veja na sua mesa antes de pedir.</p>
+    <div id="toalha" tabindex="0" role="group" aria-label="Itens em 3D"></div>
+    <div id="marcas" aria-hidden="true"></div>
+    <p class="nota">Imagem ilustrativa, gerada do modelo 3D</p>
+  </header>
+  <main>
+    <div class="secoes"><nav id="secoes" aria-label="Seções do cardápio"></nav><a class="reservar" href="#reserva">Reservar</a></div>
+    <div id="cardapio"></div>
+    <section id="reserva">
+      <h2>Reservar uma mesa</h2>
+      <form id="form" novalidate>
+        <label class="campo">Nome<input name="nome" maxlength="60" autocomplete="name"></label>
+        <label class="campo">Data<input name="data" type="date"></label>
+        <fieldset><legend>Pessoas</legend><div id="pessoas" class="opcoes"></div></fieldset>
+        <fieldset><legend>Horário</legend><div id="horas" class="opcoes"></div></fieldset>
+        <p id="falta" role="status"></p>
+        <button class="botao">Reservar pelo WhatsApp</button>
+      </form>
+    </section>
+    <footer>
+      <p>Demonstração. A Casa Norte é um restaurante fictício. Imagem ilustrativa: os modelos 3D não são fotos dos pratos.</p>
+      <div id="creditos"></div>
+    </footer>
+  </main>
+</div>
+<div class="barra"><nav aria-label="Principal">
+  <a href="#mesa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18M6 10v9M18 10v9M9 10V5h6v5"/></svg>Mesa</a>
+  <a href="#cardapio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v7a2.5 2.5 0 0 0 5 0V3M9.500 12.500V21M17 21V3c-2.500 2-3 6-3 10h3"/></svg>Cardápio</a>
+  <a href="#reserva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.500h16M8 3.500V8M16 3.500V8"/></svg>Reservar</a>
+</nav></div>
 <dialog id="janela" aria-labelledby="titulo">
-  <model-viewer id="mv" ar ar-scale="fixed" ar-modes="webxr scene-viewer quick-look" camera-controls auto-rotate shadow-intensity="1" environment-image="neutral">
-    <button slot="ar-button" id="ver" class="botao">Ver na sua mesa</button>
+  <form method="dialog"><button class="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
+  <model-viewer id="mv" ar ar-scale="fixed" ar-modes="webxr scene-viewer quick-look" camera-controls touch-action="pan-y" auto-rotate camera-orbit="20deg 78deg 105%" field-of-view="26deg" shadow-intensity="1" shadow-softness=".7" environment-image="neutral" interaction-prompt="none">
+    <span slot="ar-button"></span>
+    <span slot="progress-bar"></span>
   </model-viewer>
-  <form method="dialog" class="ficha">
-    <h3 id="titulo"></h3>
+  <div class="ficha">
+    <div class="linha"><h2 id="titulo"></h2><span id="valor" class="preco"></span></div>
+    <p id="texto"></p>
+    <p id="aviso" role="status"></p>
+    <button type="button" id="ver" class="botao" hidden>Ver na sua mesa</button>
     <small>Imagem ilustrativa</small>
-    <small id="aviso" role="status"></small>
-    <button class="botao">Fechar</button>
-  </form>
+  </div>
 </dialog>
 <script src="dados.js"></script>
 <script src="reserva.js"></script>
-<script>
-const $ = id => document.getElementById(id);
-const el = (tag, texto, classe) => { const e = document.createElement(tag); if (texto) e.textContent = texto; if (classe) e.className = classe; return e; };
-const arquivo = p => `modelos/${p.id}.glb`;
-function abrir(p) {
-  $('titulo').textContent = p.nome;
-  // Reabrir o mesmo item não dispara "load" de novo: o aviso sai na hora.
-  if ($('mv').getAttribute('src') === arquivo(p) && $('mv').loaded) avisar();
-  else $('aviso').textContent = 'Carregando o 3D...';
-  $('mv').setAttribute('alt', p.nome + ' em 3D');
-  $('mv').setAttribute('src', arquivo(p));
-  $('janela').showModal();
-}
-// Depois de carregar, avisa quem está em um aparelho sem realidade aumentada.
-function avisar() { $('aviso').textContent = $('mv').canActivateAR ? '' : 'Abra no celular para ver na mesa.'; }
-$('mv').addEventListener('load', avisar);
-$('mv').addEventListener('error', () => $('aviso').textContent = 'Não foi possível carregar o 3D.');
-let secao, caixa;
-for (const p of ITENS) {
-  if (p.secao !== secao) { secao = p.secao; caixa = el('section'); caixa.append(el('h2', secao)); $('cardapio').append(caixa); }
-  const item = el('article'), ver = el('button', 'Ver na sua mesa', 'botao');
-  item.append(el('h3', p.nome), el('span', 'R$ ' + p.preco, 'preco'), el('p', p.descricao));
-  if (p.harmonizacao) item.append(el('p', 'Harmoniza com ' + p.harmonizacao, 'harmonia'));
-  // O botão só aparece quando o arquivo 3D do prato existe.
-  ver.type = 'button'; ver.hidden = true; ver.onclick = () => abrir(p);
-  fetch(arquivo(p), {method: 'HEAD'}).then(r => ver.hidden = !r.ok, () => {});
-  item.append(ver); caixa.append(item);
-  if (p.credito) {
-    const linha = el('p', `${p.nome}: modelo de ${p.credito.autor}, ${p.credito.licenca}. `), a = el('a', 'Original');
-    a.href = p.credito.link; linha.append(a); $('creditos').append(linha);
-  }
-}
-const agora = new Date(), hoje = new Date(agora - agora.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-$('form').elements.data.min = hoje;
-$('form').onsubmit = e => {
-  e.preventDefault();
-  const r = mensagemReserva(Object.fromEntries(new FormData(e.target)), hoje);
-  $('falta').textContent = r.falta || '';
-  if (r.texto) window.open('https://wa.me/?text=' + encodeURIComponent(r.texto), '_blank', 'noopener');
-};
-</script>
+<script src="app.js"></script>
 <script src="../voltar.js"></script>
 </body>
 </html>

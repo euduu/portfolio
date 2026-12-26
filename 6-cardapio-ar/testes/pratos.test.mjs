@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {lerGlb, medidas} from '../ferramentas/glb.mjs';
 
 // Maior lado, em metros, do prato montado (com louça ou tábua).
-const PRATOS = {tabua: .34, linguica: .24, ancho: .32, picanha: .32, costela: .27, bolo: .24};
+const PRATOS = {ancho: .32, picanha: .32, costela: .27, burger: .36, frango: .30};
 for (const [nome, lado] of Object.entries(PRATOS)) {
   test(`${nome}: tamanho real, apoiado, com textura e leve`, () => {
     const arquivo = readFileSync(new URL(`../modelos/${nome}.glb`, import.meta.url)), glb = lerGlb(arquivo), m = medidas(glb);
@@ -18,7 +18,7 @@ for (const [nome, lado] of Object.entries(PRATOS)) {
 test('modelo baixado tem autor, licença e link; os nossos não', async () => {
   const {createRequire} = await import('node:module');
   for (const item of createRequire(import.meta.url)('../dados.js')) {
-    if (['linguica', 'suco', 'vinho'].includes(item.id)) assert.equal(item.credito, null);
+    if (['suco', 'jarra'].includes(item.id)) assert.equal(item.credito, null);
     else assert.ok(item.credito.autor && item.credito.licenca && item.credito.link.startsWith('https://'), item.id);
   }
 });
