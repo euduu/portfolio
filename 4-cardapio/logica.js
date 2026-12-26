@@ -14,8 +14,18 @@
     if (!p.carrinho.length) return 'Escolha pelo menos um item.';
     if (!p.nome.trim()) return 'Escreva seu nome.';
     if (p.modo === 'entrega' && !p.endereco.trim()) return 'Escreva o endereço de entrega.';
+    if (p.modo === 'entrega' && !p.numero.trim()) return 'Escreva o número da casa.';
     return '';
   }
+  const mascaraCEP = texto => texto.replace(/\D/g, '').slice(0, 8).replace(/^(\d{5})(\d)/, '$1-$2');
+  // Resposta do ViaCEP -> "Rua, Bairro, Cidade - UF"; null quando o CEP não existe.
+  const rua = d => d.erro ? null : [d.logradouro, d.bairro, `${d.localidade} - ${d.uf}`].filter(Boolean).join(', ');
+  // Busca de CEP pelo endereço: o ViaCEP pede estado, cidade e rua (3 letras ou mais). null = falta preencher.
+  function urlBusca(uf, cidade, nomeRua) {
+    const [c, r] = [cidade, nomeRua].map(x => x.replace(/[/\\?#]/g, ' ').trim());
+    return uf && c.length >= 3 && r.length >= 3 ? `https://viacep.com.br/ws/${uf}/${encodeURIComponent(c)}/${encodeURIComponent(r)}/json/` : null;
+  }
+  const entrega = p => [p.endereco.trim(), `nº ${p.numero.trim()}`, (p.complemento || '').trim(), p.cep ? `CEP ${p.cep}` : ''].filter(Boolean).join(', ');
   function mensagem(p) {
     if (falta(p)) return '';
     const linhas = p.carrinho.flatMap(i => [
@@ -23,9 +33,16 @@
       ...i.extras.map(e => `   + ${e[0]}`)]);
     const troco = p.pagamento === 'Dinheiro' && p.troco.trim() ? ` (troco para R$ ${p.troco.trim()})` : '';
     return ['Olá! Quero fazer um pedido:', ...linhas,
-      p.modo === 'entrega' ? `Entrega: ${p.endereco.trim()} (taxa ${reais(TAXA)})` : 'Retirada no balcão',
+      p.modo === 'entrega' ? `Entrega: ${entrega(p)} (taxa ${reais(TAXA)})` : 'Retirada no balcão',
       `Pagamento: ${p.pagamento}${troco}`, `Total: ${reais(total(p.carrinho, p.modo))}`, `Nome: ${p.nome.trim()}`].join('\n');
   }
-  const L = {TAXA, reais, unitario, subtotal, total, adicionar, mudar, falta, mensagem};
+  // Ordem do desenho, de baixo para cima; o pão de cima é sempre o último e fica por conta do desenho.
+  function montar(base, extras) {
+    const todas = [...base, ...extras], de = nome => todas.filter(c => c === nome);
+    const carnes = todas.filter(c => c === 'carne' || c === 'veg'), queijos = de('queijo');
+    const miolo = carnes.flatMap((c, i) => i < queijos.length ? [c, 'queijo'] : [c]);
+    return ['paoBaixo', ...miolo, ...queijos.slice(carnes.length), ...['bacon', 'ovo', 'cebola', 'tomate', 'alface'].flatMap(de)];
+  }
+  const L = {TAXA, reais, unitario, subtotal, total, adicionar, mudar, falta, mensagem, montar, mascaraCEP, rua, urlBusca};
   if (typeof module !== 'undefined') module.exports = L; else window.Pedido = L;
 })();

@@ -55,31 +55,60 @@ aside h2{margin:0 0 6px}
 .opcoes label:has(:checked){background:var(--mostarda)}
 .opcoes label:has(:focus-visible){outline:3px solid #2356d8}
 .campo{width:100%;border:2px solid var(--linha);border-radius:12px;padding:10px 12px;margin-top:8px;background:#fff}
+.par{display:grid;grid-template-columns:2fr 3fr;gap:8px}.par .campo{min-width:0}
+#avisoCep{display:block;margin:4px 4px 0;font-size:13px;opacity:.75}
+#avisoCep.ok{opacity:1;color:#2f6b17;font-weight:800}#avisoCep.erro{opacity:1;color:var(--tomate);font-weight:800}
+.atalho{background:none;border:0;padding:4px;font-weight:800;text-decoration:underline;color:var(--tomate)}
+#busca{background:var(--papel);border:2px solid var(--molho);border-radius:14px;padding:2px 10px 10px;margin-top:4px}
+#procurar{width:100%;margin-top:8px}
+#avisoBusca{display:block;margin-top:6px;font-weight:600}
+#achados{list-style:none;margin:6px 0 0;padding:0;max-height:250px;overflow:auto;display:grid;gap:6px}
+#achados button{width:100%;text-align:left;background:#fff;border:2px solid var(--linha);border-radius:12px;padding:8px 10px;line-height:1.35}
+#achados button:hover{border-color:var(--molho);background:#ffefbd}
+#achados b{display:block}#achados span{display:block;font-size:13px}#achados em{float:right;font-style:normal;font-weight:800;color:#2f6b17;font-size:13px}
 .soma{display:flex;justify-content:space-between;margin-top:6px}
 .soma.total{font:400 28px var(--t);margin:8px 0}
 #enviar{width:100%;background:var(--alface);font-size:18px;padding:12px}
 #falta{display:block;text-align:center;margin-top:6px;min-height:1.4em;font-weight:600}
 #barra{display:none}
-dialog{border:3px solid var(--molho);border-radius:24px;padding:0;width:min(720px,calc(100vw - 20px));background:var(--papel);color:var(--molho)}
+dialog{border:3px solid var(--molho);border-radius:24px;padding:0;width:min(820px,calc(100vw - 20px));height:min(640px,calc(100dvh - 24px));
+  overflow:hidden;background:var(--papel);color:var(--molho)}
 dialog::backdrop{background:#2b120ccc}
-.monta{display:grid;grid-template-columns:1fr 1fr}
-.palco{background:var(--mostarda);display:grid;place-items:center;padding:20px;min-height:340px}
-.palco svg{width:100%;max-height:360px}
-.camada{animation:cair .45s cubic-bezier(.3,1.5,.5,1) both}
-@keyframes cair{from{transform:translateY(-60px);opacity:0}}
-.escolhas{padding:20px}
-.escolhas h3{font:400 30px var(--t);margin:0 0 4px}
-.escolhas fieldset{border:0;padding:0;margin:14px 0}
-.escolhas legend{font-weight:800;margin-bottom:4px}
-.escolhas fieldset label{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:2px dashed var(--linha);cursor:pointer}
-input[type=checkbox],input[type=radio]{accent-color:var(--tomate)}
-.fechar{float:right}
+.monta{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);height:100%}
+.palco{background:var(--mostarda) repeating-conic-gradient(from 0deg at 50% 58%,#0000 0 10deg,#ffffff38 10deg 20deg);min-height:0;padding:18px;display:flex}
+.palco svg{width:100%;height:100%;min-height:0}
+.camada{animation:cair .5s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes cair{from{transform:translateY(-70px);opacity:0}}
+.escolhas{display:flex;flex-direction:column;min-height:0;position:relative}
+.cabeca{padding:18px 62px 8px 20px}
+.cabeca h3{font:400 28px/1.1 var(--t);margin:0 0 2px}
+.rolar{flex:1;min-height:0;overflow:auto;padding:0 20px 8px}
+.escolhas fieldset{border:0;padding:0;margin:10px 0 0;min-width:0}
+.escolhas legend{font-weight:800;margin-bottom:6px;padding:0}
+.ponto{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--molho);border-radius:30px;overflow:hidden;background:#fff}
+.ponto label{text-align:center;padding:7px 4px;font-weight:800;font-size:14px;cursor:pointer}
+.ponto label:has(:checked){background:var(--molho);color:#fff}
+.fichas{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ficha{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:10px 6px 8px;background:#fff;border:2px solid var(--linha);
+  border-radius:16px;cursor:pointer;text-align:center;line-height:1.25;font-weight:800;font-size:14px;transition:transform .12s,border-color .12s}
+.ficha svg{width:74px;height:28px;overflow:visible;margin-bottom:5px}
+.ficha b{font-weight:600;opacity:.7;font-size:13px}
+.ficha::after{content:"+";position:absolute;top:6px;right:8px;width:22px;height:22px;border-radius:50%;border:2px solid var(--molho);line-height:17px;font-weight:800}
+.ficha:active{transform:scale(.96)}
+.ficha:has(:checked){border-color:var(--molho);background:#ffefbd;box-shadow:3px 3px 0 var(--molho)}
+.ficha:has(:checked)::after{content:"✓";background:var(--alface);color:#fff}
+.ponto input,.ficha input{position:absolute;opacity:0;width:1px;height:1px}
+.ponto label:has(:focus-visible),.ficha:has(:focus-visible){outline:3px solid #2356d8;outline-offset:-3px}
+.rodape{padding:12px 20px 16px;border-top:2px solid var(--linha)}
+.rodape .botao{width:100%;font-size:18px;padding:12px}
+.fechar{position:absolute;top:14px;right:14px;z-index:1}
 .aviso{text-align:center;font-size:14px;opacity:.7;padding:0 20px 90px}
 @media(max-width:860px){
   main{grid-template-columns:minmax(0,1fr)}
   aside{position:static;max-height:none}
   #barra{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:6;justify-content:space-between;background:var(--molho);color:#fff;border:0;border-radius:40px;padding:15px 22px;font-weight:800}
-  .monta{grid-template-columns:1fr}.palco{min-height:210px}.palco svg{max-height:200px}
+  .monta{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,38%) minmax(0,1fr)}.palco{padding:10px}
+  dialog{height:calc(100dvh - 16px)}.cabeca{padding-top:12px}.cabeca small{display:none}
   .grade{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
@@ -102,7 +131,26 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tomate)}
       <label><input type="radio" name="modo" value="retirada">Retirar</label>
     </div>
     <input class="campo" id="nome" placeholder="Seu nome" aria-label="Seu nome" maxlength="60">
-    <input class="campo" id="endereco" placeholder="Rua, número e bairro" aria-label="Endereço" maxlength="120">
+    <div id="entrega">
+      <input class="campo" id="cep" placeholder="CEP" aria-label="CEP" inputmode="numeric" autocomplete="postal-code" maxlength="9">
+      <small id="avisoCep" role="status">Digite o CEP que o endereço aparece sozinho.</small>
+      <button type="button" class="atalho" id="naoSei" aria-expanded="false" aria-controls="busca">Não sei meu CEP</button>
+      <div id="busca" hidden>
+        <div class="par">
+          <select class="campo" id="uf" aria-label="Estado"><option value="">Estado</option></select>
+          <input class="campo" id="cidade" placeholder="Cidade" aria-label="Cidade" maxlength="60">
+        </div>
+        <input class="campo" id="nomeRua" placeholder="Nome da sua rua" aria-label="Nome da rua" maxlength="80">
+        <button type="button" class="botao" id="procurar">Procurar meu CEP</button>
+        <small id="avisoBusca" role="status"></small>
+        <ul id="achados"></ul>
+      </div>
+      <input class="campo" id="endereco" placeholder="Rua, bairro e cidade" aria-label="Rua, bairro e cidade" maxlength="120">
+      <div class="par">
+        <input class="campo" id="numero" placeholder="Número" aria-label="Número" maxlength="10">
+        <input class="campo" id="complemento" placeholder="Complemento" aria-label="Complemento" maxlength="40">
+      </div>
+    </div>
     <select class="campo" id="pagamento" aria-label="Forma de pagamento"><option>Pix</option><option>Cartão na entrega</option><option>Dinheiro</option></select>
     <input class="campo" id="troco" placeholder="Troco para quanto? (opcional)" aria-label="Troco para" inputmode="numeric" maxlength="6" hidden>
     <div class="soma"><span>Itens</span><span id="subtotal"></span></div>
@@ -119,41 +167,54 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tomate)}
     <div class="palco" id="palco"></div>
     <form class="escolhas" id="form" method="dialog">
       <button class="fechar" value="nao" aria-label="Fechar">×</button>
-      <h3 id="tituloMontar"></h3><small id="descricao"></small>
-      <fieldset id="pontos"><legend>Ponto da carne</legend></fieldset>
-      <fieldset id="extras"><legend>Turbine seu lanche</legend></fieldset>
-      <button class="botao" value="sim" id="confirmar" style="width:100%"></button>
+      <div class="cabeca"><h3 id="tituloMontar"></h3><small id="descricao"></small></div>
+      <div class="rolar">
+        <fieldset id="pontos"><legend>Ponto da carne</legend><div class="ponto" id="opcoesPonto"></div></fieldset>
+        <fieldset><legend>Turbine seu lanche</legend><div class="fichas" id="extras"></div></fieldset>
+      </div>
+      <div class="rodape"><button class="botao" value="sim" id="confirmar"></button></div>
     </form>
   </div>
 </dialog>
-<script src="logica.js"></script>
+<script src="logica.js?v=4"></script>
 <script>
-const {reais, total, subtotal, adicionar, mudar, falta, mensagem, unitario, TAXA} = Pedido;
+const {reais, total, subtotal, adicionar, mudar, falta, mensagem, unitario, montar, mascaraCEP, rua, urlBusca, TAXA} = Pedido;
 const $ = id => document.getElementById(id);
 const el = (tag, texto, classe) => { const e = document.createElement(tag); if (texto != null) e.textContent = texto; if (classe) e.className = classe; return e; };
 
-/* Desenhos feitos em SVG. O lanche é montado camada por camada. */
+/* Desenhos feitos em SVG. O lanche é montado camada por camada.
+   Cada camada: [quanto ela levanta a pilha, desenho]. O desenho pode descer um pouco sobre a camada de baixo. */
+const C = 'stroke="#2b120c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+const hamburguer = (cor, brilho, pintas) => `<path d="M17 15Q11 4 31 4Q42-2 59 3Q77-2 97 3Q118-2 135 3Q153-2 169 4Q190 4 185 15Q191 27 169 26Q153 31 135 27Q117 31 97 28Q76 32 57 27Q39 31 27 26Q9 26 17 15Z" fill="${cor}" ${C}/>` +
+  `<path d="M28 9q30-6 60-1m22 0q28-5 58 1" fill="none" stroke="${brilho}" stroke-width="4" stroke-linecap="round"/>${pintas}`;
 const CAMADAS = {
-  paoBaixo: [26, '<path d="M22 0h156v10q0 16-20 16H42q-20 0-20-16z" fill="#e09a3e" stroke="#2b120c" stroke-width="4"/>'],
-  carne: [24, '<rect x="18" width="164" height="24" rx="12" fill="#6b3418" stroke="#2b120c" stroke-width="4"/><path d="M36 9h14M82 14h18M130 8h20" stroke="#3c1a0b" stroke-width="4" stroke-linecap="round"/>'],
-  veg: [24, '<rect x="20" width="160" height="24" rx="12" fill="#c98a2b" stroke="#2b120c" stroke-width="4"/><g fill="#4e9a2f"><circle cx="55" cy="10" r="3"/><circle cx="95" cy="15" r="3"/><circle cx="140" cy="9" r="3"/></g>'],
-  queijo: [8, '<path d="M20 0h160l-6 10-22-2-10 20-12-19-52 1-8 14-12-15-32 1z" fill="#ffc21c" stroke="#2b120c" stroke-width="4" stroke-linejoin="round"/>'],
-  bacon: [12, '<path d="M14 8q14-12 28 0t28 0 28 0 28 0 28 0 30 0v8q-15 10-30 0t-28 0-28 0-28 0-28 0-28 0z" fill="#b5362a" stroke="#2b120c" stroke-width="3"/>'],
-  alface: [12, '<path d="M12 4h176q-4 18-18 10-8 16-24 4-12 12-28 1-14 13-30 0-16 12-30-1-14 10-24-4-18 8-22-10z" fill="#72b83c" stroke="#2b120c" stroke-width="3" stroke-linejoin="round"/>'],
-  tomate: [11, '<rect x="28" width="68" height="12" rx="6" fill="#e2432d" stroke="#2b120c" stroke-width="3"/><rect x="104" width="68" height="12" rx="6" fill="#e2432d" stroke="#2b120c" stroke-width="3"/>'],
-  cebola: [9, '<g fill="none" stroke="#a9528f" stroke-width="4"><ellipse cx="65" cy="6" rx="32" ry="6"/><ellipse cx="135" cy="6" rx="34" ry="6"/></g>'],
-  ovo: [13, '<path d="M30 10q10-14 40-8t50-2q45-4 50 10-6 10-40 6t-50 3-50-9z" fill="#fff" stroke="#2b120c" stroke-width="3"/><ellipse cx="100" cy="7" rx="18" ry="8" fill="#ffab00"/>'],
-  paoTopo: [46, '<path d="M20 46q0-48 80-48t80 48z" fill="#eda544" stroke="#2b120c" stroke-width="4" stroke-linejoin="round"/><g fill="#fff3d6"><ellipse cx="66" cy="20" rx="5" ry="3"/><ellipse cx="102" cy="11" rx="5" ry="3"/><ellipse cx="134" cy="22" rx="5" ry="3"/><ellipse cx="94" cy="30" rx="5" ry="3"/></g>']
+  paoBaixo: [27, `<path d="M19 6Q19 1 31 1H169Q181 1 181 6V14Q181 31 158 31H42Q19 31 19 14Z" fill="#e8a64a" ${C}/>` +
+    `<path d="M22 19Q100 30 178 19Q175 29 158 29H42Q25 29 22 19Z" fill="#c9802c"/><path d="M28 7H172" stroke="#f8d597" stroke-width="7" stroke-linecap="round"/>` +
+    `<path d="M40 5q20 10 36 2t38 3 46-5" fill="none" stroke="#ff8a3d" stroke-width="5" stroke-linecap="round"/>`],
+  carne: [22, hamburguer('#6e3517', '#99552c', '<path d="M42 16l14 5M88 14l15 6M136 15l14 5" stroke="#3a1a0a" stroke-width="4" stroke-linecap="round"/><g fill="#4a2210"><circle cx="72" cy="17" r="2.5"/><circle cx="122" cy="20" r="2"/><circle cx="163" cy="15" r="2.5"/><circle cx="30" cy="17" r="2"/></g>')],
+  veg: [22, hamburguer('#b8862c', '#e0b455', '<g fill="#4e9a2f"><circle cx="48" cy="17" r="4"/><circle cx="92" cy="20" r="3.5"/><circle cx="141" cy="16" r="4"/></g><g fill="#7a561a"><circle cx="70" cy="14" r="2.5"/><circle cx="116" cy="15" r="3"/><circle cx="165" cy="19" r="2.5"/></g>')],
+  queijo: [7, `<path d="M19 2H181Q191 6 183 10L170 12Q167 14 164 22Q159 30 155 21Q152 14 146 12L114 13Q106 16 103 22Q99 28 95 20Q92 13 86 12L62 13Q56 14 54 21Q49 29 44 19Q41 13 34 12L17 10Q9 6 19 2Z" fill="#ffc21c" ${C}/><path d="M26 6H174" stroke="#ffe07a" stroke-width="3" stroke-linecap="round"/>`],
+  bacon: [11, `<path d="M11 8q18-13 36 0t36 0 36 0 36 0 34 0v10q-16 12-34 0t-36 0-36 0-36 0-36 0z" fill="#b8342a" ${C}/><path d="M14 13q17-12 33 0t36 0 36 0 36 0 31 0" fill="none" stroke="#f3a89a" stroke-width="3.5" stroke-linecap="round"/>`],
+  ovo: [11, `<path d="M21 11Q22 1 47 4Q68-3 92 3Q122-3 148 3Q180 0 181 11Q184 21 163 18Q154 27 143 18Q112 22 86 17Q66 25 55 17Q19 22 21 11Z" fill="#fffdf6" ${C}/>` +
+    `<path d="M71 9Q74-9 101-9Q128-9 131 9Q101 18 71 9Z" fill="#ffb300" ${C}/><ellipse cx="88" cy="-1" rx="9" ry="3.5" transform="rotate(-18 88 -1)" fill="#ffe28a"/>`],
+  cebola: [8, [54, 146, 100].map(x => `<ellipse cx="${x}" cy="7" rx="33" ry="7" fill="none" stroke="#2b120c" stroke-width="9"/><ellipse cx="${x}" cy="7" rx="33" ry="7" fill="none" stroke="#b25a9d" stroke-width="5.5"/><ellipse cx="${x}" cy="7" rx="33" ry="7" fill="none" stroke="#f6e3f1" stroke-width="1.5"/>`).join('')],
+  tomate: [10, [20, 96].map(x => `<rect x="${x}" y="1" width="84" height="16" rx="8" fill="#e2432d" ${C}/><path d="M${x + 10} 6h64" stroke="#ff8266" stroke-width="3" stroke-linecap="round"/><g fill="#ffd59a"><ellipse cx="${x + 24}" cy="11" rx="4" ry="2"/><ellipse cx="${x + 42}" cy="12" rx="4" ry="2"/><ellipse cx="${x + 60}" cy="11" rx="4" ry="2"/></g>`).join('')],
+  alface: [10, `<path d="M11 9Q11-3 30 3Q44-6 61 3Q77-5 95 3Q112-6 129 3Q146-5 163 3Q188-4 190 9Q194 19 178 15Q173 27 158 16Q147 25 134 15Q122 27 108 16Q95 25 82 15Q69 27 54 16Q42 25 30 15Q20 25 17 14Q5 18 11 9Z" fill="#7cc142" ${C}/><path d="M34 8q6 2 9 9M76 8q4 4 4 10M122 8q-3 5-2 10M166 7q-6 3-8 10M24 8q20-5 40 0t40 0 40 0 34 0" fill="none" stroke="#4e9a2f" stroke-width="2.5" stroke-linecap="round"/>`],
+  paoTopo: [46, `<path d="M18 45Q14 2 100 1Q186 2 182 45Q182 53 168 53H32Q18 53 18 45Z" fill="#f0a945" ${C}/><path d="M21 41Q100 56 179 41Q181 51 168 51H32Q19 51 21 41Z" fill="#d6882a"/>` +
+    `<path d="M39 25Q52 11 84 9" fill="none" stroke="#ffd08a" stroke-width="7" stroke-linecap="round"/>` +
+    [[66, 22, -30], [98, 13, 8], [132, 17, 28], [90, 31, 20], [121, 33, -18], [156, 30, 40]].map(([x, y, g]) => `<ellipse cx="${x}" cy="${y}" rx="5.5" ry="3" transform="rotate(${g} ${x} ${y})" fill="#fff3d6" stroke="#c97f26"/>`).join('')]
 };
-function lanche(camadas, novas = []) {
-  let y = 250, corpo = '';
-  [...camadas, 'paoTopo'].forEach((nome, i) => {
+// novas: camadas que caem com animação; minimo: altura mínima do quadro, para o lanche não mudar de tamanho a cada ingrediente
+function lanche(camadas, novas = [], minimo = 150) {
+  let y = 258, corpo = '', atraso = 0;
+  [...camadas, 'paoTopo'].forEach(nome => {
     const [altura, desenho] = CAMADAS[nome];
-    y -= altura - 1;
-    corpo += `<g transform="translate(0 ${y})"><g class="${novas.includes(nome) ? 'camada' : ''}">${desenho}</g></g>`;
+    y -= altura;
+    const cai = novas.includes(nome) || (nome === 'paoTopo' && novas.length > 1);
+    corpo += `<g transform="translate(0 ${y})"><g${cai ? ` class="camada" style="animation-delay:${atraso++ * 55}ms"` : ''}>${desenho}</g></g>`;
   });
-  const topo = Math.min(y - 8, 100);
-  return `<svg viewBox="0 ${topo} 200 ${262 - topo}" role="img" aria-label="Desenho do lanche"><ellipse cx="100" cy="252" rx="92" ry="7" fill="#0002"/>${corpo}</svg>`;
+  const alto = Math.max(minimo, 268 - (y - 12)), meio = (y - 12 + 268) / 2;
+  return `<svg viewBox="0 ${meio - alto / 2} 200 ${alto}" role="img" aria-label="Desenho do lanche"><ellipse cx="100" cy="260" rx="94" ry="8" fill="#2b120c33"/>${corpo}</svg>`;
 }
 const DESENHOS = {
   batata: '<g stroke="#2b120c" stroke-width="3" fill="#ffd45a"><path d="M62 74l-8-56 13-2 9 56zM82 70l-2-62h13l1 62zM104 70l6-60 13 2-7 60zM124 76l15-52 12 5-15 50z"/><path d="M50 62h100l-14 70H64z" fill="#d9301f"/></g><circle cx="100" cy="98" r="15" fill="#fff8ec"/>',
@@ -161,7 +222,7 @@ const DESENHOS = {
   suco: '<path d="M62 30h76l-10 104H72z" fill="#fff8" stroke="#2b120c" stroke-width="4"/><path d="M68 54h64l-7 76H75z" fill="#ff9f1c"/><path d="M106 60l22-52h20" fill="none" stroke="#d9301f" stroke-width="7"/><circle cx="62" cy="34" r="20" fill="#ffc21c" stroke="#2b120c" stroke-width="4"/>',
   refri: '<rect x="68" y="22" width="64" height="112" rx="12" fill="#d9301f" stroke="#2b120c" stroke-width="4"/><path d="M68 66q32-20 64 0v20q-32-20-64 0z" fill="#fff8ec"/><path d="M80 22v-8h40v8" fill="#ccc" stroke="#2b120c" stroke-width="4"/>'
 };
-const desenho = p => p.camadas ? lanche(p.camadas) : `<svg viewBox="40 0 120 140" aria-hidden="true">${DESENHOS[p.id]}</svg>`;
+const desenho = p => p.camadas ? lanche(montar(p.camadas, [])) : `<svg viewBox="40 0 120 140" aria-hidden="true">${DESENHOS[p.id]}</svg>`;
 
 const MENU = [
   ['Lanches', [
@@ -186,38 +247,42 @@ function abrir(p) {
   $('form').reset();
   $('tituloMontar').textContent = p.nome;
   $('descricao').textContent = p.texto;
-  const opcao = (tipo, nome, valor, rotulo, preco, marcado) => {
-    const l = el('label'), i = el('input'), t = el('span');
-    i.type = tipo; i.name = nome; i.value = valor; i.defaultChecked = marcado;
-    t.append(i, ' ' + rotulo); l.append(t);
-    if (preco) l.append(el('b', '+ ' + reais(preco)));
-    return l;
+  const entrada = (tipo, nome, valor, marcado) => {
+    const i = el('input'); i.type = tipo; i.name = nome; i.value = valor; i.defaultChecked = marcado;
+    return i;
   };
   $('pontos').hidden = p.id === 'veg';
-  $('pontos').replaceChildren($('pontos').firstElementChild, ...['mal passada', 'ao ponto', 'bem passada'].map(x => opcao('radio', 'ponto', x, x, 0, x === 'ao ponto')));
-  $('extras').replaceChildren($('extras').firstElementChild, ...EXTRAS.filter(e => p.id !== 'veg' || !['Carne extra', 'Bacon'].includes(e[0])).map(e => opcao('checkbox', 'extra', e[0], e[0], e[1])));
+  $('opcoesPonto').replaceChildren(...['mal passada', 'ao ponto', 'bem passada'].map(x => {
+    const l = el('label');
+    l.append(entrada('radio', 'ponto', x, x === 'ao ponto'), x);
+    return l;
+  }));
+  $('extras').replaceChildren(...EXTRAS.filter(e => p.id !== 'veg' || !['Carne extra', 'Bacon'].includes(e[0])).map(([nome, preco, camada]) => {
+    const l = el('label', null, 'ficha'), figura = el('span');
+    figura.innerHTML = `<svg viewBox="0 -12 200 46" aria-hidden="true">${CAMADAS[camada][1]}</svg>`;
+    l.append(entrada('checkbox', 'extra', nome, false), figura.firstChild, nome, el('b', '+ ' + reais(preco)));
+    return l;
+  }));
   montagem();
   $('montar').showModal();
+  document.querySelector('.rolar').scrollTop = 0;
 }
 function escolhido() {
   const nomes = new FormData($('form')).getAll('extra');
   return {id: atual.id, nome: atual.nome, base: atual.base, ponto: atual.id === 'veg' ? '' : new FormData($('form')).get('ponto'),
     extras: EXTRAS.filter(e => nomes.includes(e[0])).map(e => [e[0], e[1]])};
 }
+// nova: camada recém-marcada ('nada' ao desmarcar); sem valor, o lanche inteiro se monta ao abrir
 function montagem(nova) {
-  const item = escolhido(), camadas = [...atual.camadas];
-  for (const [nome] of item.extras) {
-    const c = EXTRAS.find(e => e[0] === nome)[2];
-    camadas.splice(c === 'carne' ? 2 : camadas.length, 0, c);
-  }
-  $('palco').innerHTML = lanche(camadas, nova ? [nova] : camadas);
+  const item = escolhido(), camadas = montar(atual.camadas, item.extras.map(([nome]) => EXTRAS.find(e => e[0] === nome)[2]));
+  $('palco').innerHTML = lanche(camadas, nova ? [nova] : camadas, 240);
   $('confirmar').textContent = 'Adicionar por ' + reais(unitario(item));
 }
 $('form').onchange = e => { if (e.target.name === 'extra') montagem(e.target.checked ? EXTRAS.find(x => x[0] === e.target.value)[2] : 'nada'); };
 $('montar').onclose = () => { if ($('montar').returnValue === 'sim') por(escolhido()); $('montar').returnValue = ''; };
 
 function pedido() {
-  return {carrinho, nome: $('nome').value, endereco: $('endereco').value, pagamento: $('pagamento').value, troco: $('troco').value,
+  return {carrinho, nome: $('nome').value, cep: $('cep').value, endereco: $('endereco').value, numero: $('numero').value, complemento: $('complemento').value, pagamento: $('pagamento').value, troco: $('troco').value,
     modo: document.querySelector('[name=modo]:checked').value};
 }
 function desenhar() {
@@ -236,7 +301,7 @@ function desenhar() {
   }));
   if (!carrinho.length) $('carrinho').textContent = 'Seu pedido está vazio. Escolha um lanche para começar.';
   const entrega = p.modo === 'entrega';
-  $('endereco').hidden = !entrega; $('linhaTaxa').hidden = !entrega;
+  $('entrega').hidden = !entrega; $('linhaTaxa').hidden = !entrega;
   $('troco').hidden = p.pagamento !== 'Dinheiro';
   $('subtotal').textContent = reais(subtotal(carrinho));
   $('taxa').textContent = reais(carrinho.length ? TAXA : 0);
@@ -248,6 +313,66 @@ function desenhar() {
   if (!falta(p)) $('falta').textContent = '';
 }
 $('pedido').oninput = desenhar;
+
+// Para quem não sabe o CEP: procura pelo endereço e a pessoa confirma qual é o dela.
+for (const uf of 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ')) $('uf').append(new Option(uf, uf));
+function mostrarBusca(sim) { $('busca').hidden = !sim; $('naoSei').setAttribute('aria-expanded', String(sim)); }
+$('naoSei').onclick = () => { mostrarBusca($('busca').hidden); if (!$('busca').hidden) $('uf').focus(); };
+let pedidoBusca = 0;
+async function procurar() {
+  const url = urlBusca($('uf').value, $('cidade').value, $('nomeRua').value), vez = ++pedidoBusca;
+  $('achados').replaceChildren();
+  if (!url) return $('avisoBusca').textContent = 'Escolha o estado e escreva a cidade e a rua.';
+  $('avisoBusca').textContent = 'Procurando...';
+  try {
+    const lista = await (await fetch(url, {signal: AbortSignal.timeout(8000)})).json();
+    if (vez !== pedidoBusca) return;
+    if (!lista.length) return $('avisoBusca').textContent = 'Não achei essa rua. Confira o nome ou digite o endereço nos campos abaixo.';
+    $('avisoBusca').textContent = lista.length === 1 ? 'Achei um CEP. É este o seu?' : `Achei ${lista.length} CEPs. Toque no seu.`;
+    $('achados').replaceChildren(...lista.map(d => {
+      const li = el('li'), b = el('button'), topo = el('b', 'CEP ' + d.cep);
+      b.type = 'button'; topo.append(el('em', 'É este'));
+      b.append(topo, el('span', rua(d)));
+      if (d.complemento) b.append(el('span', d.complemento));
+      b.onclick = () => {
+        $('cep').value = d.cep; consulta = d.cep.replace('-', ''); $('endereco').value = rua(d);
+        avisoCep('✓ CEP confirmado. Falta o número.', 'ok');
+        mostrarBusca(false); desenhar(); $('numero').focus();
+      };
+      li.append(b);
+      return li;
+    }));
+  } catch {
+    if (vez === pedidoBusca) $('avisoBusca').textContent = 'Não consegui procurar agora. Digite o endereço nos campos abaixo.';
+  }
+}
+$('procurar').onclick = procurar;
+$('busca').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') procurar(); });
+let consulta = '';
+function avisoCep(texto, classe = '') { $('avisoCep').textContent = texto; $('avisoCep').className = classe; }
+$('cep').addEventListener('input', async () => {
+  $('cep').value = mascaraCEP($('cep').value);
+  const cep = $('cep').value.replace('-', '');
+  if (cep === consulta) return;
+  consulta = cep;
+  if (cep.length < 8) return avisoCep('Digite o CEP que o endereço aparece sozinho.');
+  avisoCep('Procurando o endereço...');
+  try {
+    const resposta = await fetch(`https://viacep.com.br/ws/${cep}/json/`, {signal: AbortSignal.timeout(8000)});
+    const dados = await resposta.json();
+    if (cep !== consulta) return; // a pessoa já digitou outro CEP
+    const achado = rua(dados);
+    if (achado === null) { $('endereco').value = ''; return avisoCep('CEP não encontrado. Confira ou digite o endereço.', 'erro'); }
+    $('endereco').value = achado;
+    avisoCep(dados.logradouro ? '✓ Endereço encontrado. Falta o número.' : '✓ Cidade encontrada. Complete com a rua e o bairro.', 'ok');
+    $(dados.logradouro ? 'numero' : 'endereco').focus();
+    desenhar();
+  } catch {
+    if (cep !== consulta) return;
+    consulta = '';
+    avisoCep('Não consegui consultar o CEP agora. Digite o endereço.', 'erro');
+  }
+});
 $('enviar').onclick = () => {
   const p = pedido();
   if (falta(p)) return $('falta').textContent = falta(p);
@@ -276,5 +401,6 @@ if (location.search.includes('exemplo')) {
 }
 desenhar();
 </script>
+<script src="../voltar.js"></script>
 </body>
 </html>
