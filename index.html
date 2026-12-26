@@ -5,7 +5,9 @@
 <title>Sites e sistemas para o comércio de bairro</title>
 <meta name="description" content="Cinco projetos de demonstração funcionando: cardápio, agendamento, painel de vendas, controle financeiro e site.">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&family=Lilita+One&family=Limelight&display=swap" rel="stylesheet">
+<!-- PÁGINA INICIAL DO PORTFÓLIO. Primeiro o visual (cores e tamanhos), depois o conteúdo, e no fim o comportamento. -->
 <style>
+/* As cores e a letra usadas na página inteira. Mudando aqui, muda em todo lugar. */
 :root{--ceu:#1b2a6b;--tinta:#14112b;--cal:#fbf9f2;--sol:#ffcc12;--letreiro:#e8402a;--t:Bungee,"Arial Black",sans-serif}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -16,12 +18,14 @@ a{color:inherit}
 :focus-visible{outline:3px solid #19b7ff;outline-offset:3px}
 h1,h2{font-family:var(--t);font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
 
+/* O topo: o céu do fim de tarde com o título. */
 .ceu{background:linear-gradient(#0f1747,var(--ceu) 45%,#b4557a 80%,#ff9d5c);color:var(--cal);padding-top:54px;position:relative}
 .intro{max-width:1180px;margin:0 auto;padding:0 22px}
 h1{font-size:clamp(34px,6.4vw,82px);max-width:15ch;text-shadow:0 5px 0 #0005}
 h1 em{font-style:normal;display:block;color:var(--sol)}
 .intro p{max-width:46ch;font-size:20px;margin:18px 0 0}
 
+/* Cada projeto é desenhado como uma lojinha: placa, toldo, janela e porta. */
 /* a rua: cada projeto é uma loja */
 .rua{display:flex;gap:10px;align-items:flex-end;overflow-x:auto;padding:54px max(22px,calc((100% - 1180px)/2)) 0;scroll-snap-type:x proximity}
 .loja{flex:1 0 190px;scroll-snap-align:center;background:var(--parede);border:0;border-radius:6px 6px 0 0;padding:0;display:flex;flex-direction:column;position:relative;
@@ -38,10 +42,12 @@ h1 em{font-style:normal;display:block;color:var(--sol)}
 .porta{margin:12px auto 0;width:58px;height:74px;background:var(--friso);border-radius:30px 30px 0 0;position:relative}
 .porta::after{content:"";position:absolute;right:11px;top:42px;width:8px;height:8px;border-radius:50%;background:var(--sol)}
 .nome{position:absolute;left:0;right:0;bottom:0;transform:translateY(100%);padding:12px 4px 0;font-weight:800;color:var(--cal);font-size:15px;line-height:1.2}
+/* A calçada embaixo das lojas. */
 /* calçada portuguesa em ondas */
 .calcada{height:96px;background:var(--cal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='48'%3E%3Cpath d='M0 12Q30-8 60 12t60 0v14Q90 46 60 26T0 26z' fill='%2314112b'/%3E%3C/svg%3E") 0 2px/120px 48px repeat-x;
   border-top:44px solid #3a355c}
 
+/* A parte de cada projeto: texto de um lado, o projeto funcionando do outro. */
 .projeto{padding:84px max(22px,calc((100% - 1180px)/2));display:grid;grid-template-columns:340px minmax(0,1fr);gap:48px;align-items:start;background:var(--fundo);color:var(--texto,var(--tinta))}
 .projeto h2{font-size:clamp(28px,3.4vw,40px)}
 .projeto>div:first-child{position:sticky;top:24px}
@@ -56,10 +62,12 @@ h1 em{font-style:normal;display:block;color:var(--sol)}
 .troca{display:inline-flex;gap:4px;padding:4px;border-radius:40px;background:#0003;margin-bottom:14px}
 .troca button{border:0;background:none;border-radius:40px;padding:5px 18px;font-weight:600;font-size:15px}
 .troca button[aria-pressed=true]{background:var(--cal);color:var(--tinta)}
+/* A moldura que imita a tela do celular ou do computador. */
 .tela{position:relative;margin:0 auto;border-radius:16px;overflow:hidden;background:#000;border:10px solid #0c0a1a;box-shadow:0 34px 70px #0006;transition:width .45s,height .45s}
 .tela iframe{border:0;transform-origin:0 0;background:#fff;display:block}
 .tela.celular{border-radius:42px;border-width:12px}
 
+/* A faixa amarela "como funciona" e o rodapé. */
 .como{background:var(--sol);padding:84px max(22px,calc((100% - 1180px)/2))}
 .como h2{font-size:clamp(30px,4.4vw,52px);max-width:18ch}
 .passos{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px;margin-top:36px;padding:0;list-style:none;counter-reset:p}
@@ -70,12 +78,14 @@ footer{background:var(--tinta);color:var(--cal);text-align:center;padding:52px 2
 footer h2{font-size:clamp(24px,3.6vw,40px);color:var(--sol)}
 footer p{max-width:60ch;margin:16px auto 0}
 footer small{display:block;margin-top:26px;opacity:.6}
+/* Ajustes para celular: tudo vira uma coluna só. */
 @media(max-width:900px){.projeto{grid-template-columns:minmax(0,1fr);padding-top:56px;padding-bottom:56px;gap:28px}.projeto>div:first-child{position:static}
   .rua{justify-content:flex-start}.loja{flex-basis:62%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
+<!-- Topo: frase principal e a rua com as lojas (as lojas são criadas pelo código lá embaixo). -->
 <header class="ceu">
   <div class="intro">
     <h1>Seu negócio <em>de portas abertas</em> na internet</h1>
@@ -84,7 +94,9 @@ footer small{display:block;margin-top:26px;opacity:.6}
   <nav class="rua" id="rua" aria-label="Projetos"></nav>
   <div class="calcada"></div>
 </header>
+<!-- Aqui entram as cinco apresentações de projeto. -->
 <main id="projetos"></main>
+<!-- Os três passos de como você trabalha. -->
 <section class="como">
   <h2>Do balcão até o ar, sem complicação</h2>
   <ol class="passos">
@@ -93,6 +105,7 @@ footer small{display:block;margin-top:26px;opacity:.6}
     <li><strong>No ar</strong><p>Ajusto, publico e mostro como usar no dia a dia.</p></li>
   </ol>
 </section>
+<!-- Rodapé com o convite para contato. -->
 <footer>
   <h2>Qual vai ser a próxima porta?</h2>
   <p>Gostou de alguma? Chame pelo perfil onde você encontrou este portfólio e conte como é o seu negócio.</p>
@@ -100,6 +113,7 @@ footer small{display:block;margin-top:26px;opacity:.6}
 </footer>
 <script>
 // Ilustrações das vitrines
+// Os desenhos que aparecem na janela de cada loja.
 const ARTE = {
   cardapio: '<g stroke="#14112b" stroke-width="4" stroke-linejoin="round"><path d="M45 55q0-34 55-34t55 34z" fill="#eda544"/><path d="M40 58h120l-8 8-16-2-8 14-9-13H48z" fill="#ffc21c"/><rect x="42" y="68" width="116" height="17" rx="8" fill="#6b3418"/><path d="M45 88h110v5q0 11-14 11H59q-14 0-14-11z" fill="#e09a3e"/></g>',
   agenda: '<g stroke="#14112b" stroke-width="4"><rect x="48" y="24" width="104" height="92" rx="10" fill="#fbf9f2"/><path d="M48 48h104" /><rect x="48" y="24" width="104" height="24" rx="10" fill="#e8402a"/><path d="M72 14v20M128 14v20" stroke-linecap="round"/></g><g fill="#c9c3da"><rect x="62" y="60" width="18" height="14"/><rect x="91" y="60" width="18" height="14"/><rect x="120" y="60" width="18" height="14"/><rect x="62" y="86" width="18" height="14"/><rect x="120" y="86" width="18" height="14"/></g><rect x="88" y="82" width="24" height="22" rx="4" fill="#1fa66a"/><path d="M93 93l5 5 9-10" fill="none" stroke="#fff" stroke-width="4"/>',
@@ -108,6 +122,7 @@ const ARTE = {
   barbearia: '<g stroke="#14112b" stroke-width="4"><rect x="80" y="26" width="40" height="86" fill="#fbf9f2"/><path d="M82 46l36-18M82 70l36-18M82 94l36-18M84 111l34-16" stroke="#e8402a" stroke-width="9"/><path d="M82 58l36-18M82 82l36-18M82 106l36-18" stroke="#274d7a" stroke-width="9"/><rect x="72" y="14" width="56" height="13" rx="4" fill="#ffc21c"/><rect x="72" y="112" width="56" height="13" rx="4" fill="#ffc21c"/></g>'
 };
 // [id, placa, fonte, parede, friso, altura, título, texto, o que tentar, como foi feito, pasta, fundo, texto, marca]
+// A LISTA DOS PROJETOS: nome, cores, textos e onde fica cada um. Para mudar um texto, é aqui.
 const PROJETOS = [
   {id: 'cardapio', placa: 'Lanches da Praça', fonte: '"Lilita One"', parede: '#ffc21c', friso: '#c22a1b', alto: 30,
     titulo: 'Cardápio que monta o lanche', nome: 'Cardápio digital', src: '4-cardapio/index.html', fundo: '#c22a1b', texto: '#fbf9f2', marca: '#ffc21c', abre: 'celular',
@@ -130,12 +145,15 @@ const PROJETOS = [
     sobre: 'Preço, horário e endereço na primeira olhada, com o caminho direto para marcar.',
     tente: ['Marque corte e barba e veja o desconto', 'Toque em "Marcar horário": o serviço já vai escolhido', 'Repare no aviso de aberto ou fechado'], feito: 'Página leve, sem imagens pesadas, pensada para celular.'}
 ];
+// Atalho para criar um pedaço da página.
 const el = (tag, texto, classe) => { const e = document.createElement(tag); if (texto != null) e.textContent = texto; if (classe) e.className = classe; return e; };
 
+// Monta a telinha com o projeto funcionando e os botões "No celular" e "No computador".
 function moldura(p) {
   const caixa = el('div'), troca = el('div', null, 'troca'), tela = el('div', null, 'tela'), f = el('iframe');
   caixa.style.textAlign = 'center'; f.title = p.nome; f.loading = 'lazy'; f.src = p.src;
   let modo = innerWidth < 700 ? 'celular' : p.abre;
+  // Encolhe a telinha para caber no espaço disponível.
   const ajustar = () => {
     const cabe = caixa.clientWidth - 24, [w, h] = modo === 'celular' ? [390, 760] : [1200, 780];
     if (cabe <= 0) return;
@@ -153,6 +171,7 @@ function moldura(p) {
   new ResizeObserver(ajustar).observe(caixa);
   return caixa;
 }
+// Para cada projeto da lista: desenha a loja na rua e a apresentação logo abaixo.
 for (const p of PROJETOS) {
   const loja = el('button', null, 'loja'); loja.type = 'button';
   loja.style.cssText = `--parede:${p.parede};--friso:${p.friso}`;
