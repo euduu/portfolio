@@ -5,6 +5,17 @@ const el = (tag, texto, classe) => { const e = document.createElement(tag); if (
 const arquivo = p => `modelos/${p.id}.glb`, capa = p => p.foto || `modelos/${p.id}.webp`;
 const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
+// O aparelho: a página já abre na versão certa
+const meu = aparelho(navigator.userAgent, navigator.maxTouchPoints, document.createElement('a').relList.supports('ar'));
+$('aparelho').querySelector('p').textContent = meu.aviso;
+const copiar = $('aparelho').querySelector('button');
+copiar.hidden = !(meu.sistema === 'iphone' && !meu.camera);
+copiar.onclick = async () => {
+  const link = location.origin + location.pathname;
+  try { await navigator.clipboard.writeText(link); copiar.textContent = 'Link copiado'; }
+  catch { copiar.textContent = link; }
+};
+
 // O 3D
 const mv = $('mv');
 let aberto = null, falhou = false, tentativa = 0;
@@ -14,7 +25,7 @@ function pronto() {
   const m = mv.getDimensions(), cm = v => Math.round(v * 100);
   const tamanho = `Tamanho real: ${cm(Math.max(m.x, m.z))} cm de largura e ${cm(m.y)} cm de altura.`;
   $('ver').hidden = !mv.canActivateAR;
-  $('aviso').textContent = tamanho + (mv.canActivateAR ? '' : ' Abra no celular para ver na mesa.');
+  $('aviso').textContent = tamanho + (mv.canActivateAR ? '' : ' ' + meu.aviso);
 }
 function erro() { falhou = true; $('aviso').textContent = 'Não foi possível carregar o 3D. Confira a internet e abra de novo.'; }
 function abrir(p) {
