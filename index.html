@@ -173,6 +173,9 @@ for (const p of PROJETOS) {
   s.append(texto, moldura(p));
   document.getElementById('projetos').append(s);
 }
+// Quem volta de um projeto cai na seção dele. Espera as molduras terem tamanho, senão a página para no lugar errado.
+if (location.hash) addEventListener('load', () => setTimeout(() =>
+  document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior: 'instant'}), 100));
 </script>
 </body>
 </html>
