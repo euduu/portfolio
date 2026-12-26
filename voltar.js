@@ -17,7 +17,8 @@
     .voltar a{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;border-radius:20px;background:${botao};color:${texto};text-decoration:none}
     .voltar a:focus-visible{outline:3px solid #6fb1ff;outline-offset:2px}
     body>nav{top:44px!important}
-    main>aside#pedido{top:120px}
+    @media(min-width:861px){main>aside#pedido{top:120px;max-height:calc(100vh - 136px)}}
+    #pedido{scroll-margin-top:128px!important}
     #cardapio section{scroll-margin-top:108px!important}
     .lateral{top:44px!important}`;
   const barra = document.createElement('div'), link = document.createElement('a');
