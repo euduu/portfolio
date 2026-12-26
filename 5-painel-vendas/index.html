@@ -2,103 +2,232 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Painel de vendas (demonstração)</title>
+<title>Café Aurora: painel de vendas (demonstração)</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--fundo:#f9f9f7;--card:#fcfcfb;--tx:#0b0b0b;--mu:#52514e;--linha:#e1e0d9;--barra:#2a78d6}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--fundo:#0d0d0d;--card:#1a1a19;--tx:#fff;--mu:#c3c2b7;--linha:#2c2c2a;--barra:#3987e5}}
+:root{color-scheme:dark;--fundo:#141110;--card:#1e1a18;--tx:#fbf5ef;--mu:#b5a89d;--linha:#332c28;--serie:#c98500;--bom:#3fbf6a;--ruim:#f0706a}
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.5 system-ui,"Segoe UI",sans-serif;background:var(--fundo);color:var(--tx)}
-main{max-width:960px;margin:0 auto;padding:28px 20px}
-h1{margin:0;font-size:30px}
-h2{font-size:17px;margin:0 0 12px}
-.topo{display:flex;gap:16px;align-items:end;justify-content:space-between;flex-wrap:wrap;margin-bottom:20px}
-.arquivo{border:1px solid var(--linha);background:var(--card);border-radius:8px;padding:10px 14px}
-#aviso{color:var(--mu);min-height:1.5em}
-.numeros{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:12px}
-section,.numeros div{background:var(--card);border:1px solid var(--linha);border-radius:10px;padding:18px;margin-bottom:12px}
-.numeros div{margin:0;color:var(--mu)}
-.numeros b{display:block;font-size:30px;color:var(--tx)}
-.colunas{display:flex;align-items:end;gap:2px;height:220px;border-bottom:1px solid var(--linha)}
-.colunas div{flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;height:100%}
-.colunas i{width:min(100%,56px);background:var(--barra);border-radius:4px 4px 0 0}
-.colunas small,.eixo{color:var(--mu)}
-.eixo{display:flex;gap:2px;font-size:12px;text-align:center}
-.eixo span{flex:1}
-.linha{display:grid;grid-template-columns:minmax(90px,28%) 1fr auto;gap:12px;align-items:center;padding:5px 0}
-.linha i{display:block;height:14px;background:var(--barra);border-radius:0 4px 4px 0}
-.linha:hover,.colunas div:hover{filter:brightness(1.15)}
-details table{width:100%;border-collapse:collapse;margin-top:8px}
-td{border-top:1px solid var(--linha);padding:4px}
-td:last-child{text-align:right}
-footer{color:var(--mu);font-size:13px}
+body{margin:0;font:14px/1.5 Sora,"Segoe UI",sans-serif;background:var(--fundo);color:var(--tx)}
+main{max-width:1160px;margin:0 auto;padding:26px 20px 40px}
+h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.6px}
+h2{font-size:15px;margin:0 0 4px}
+small,.mu{color:var(--mu)}
+.topo{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+button,select,.botao{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--linha);border-radius:10px;padding:8px 14px;cursor:pointer}
+button:hover,.botao:hover{border-color:var(--serie)}
+.botao{display:inline-block}.topo button,.topo .botao{white-space:nowrap;margin-bottom:6px}
+button[aria-pressed=true]{background:var(--tx);color:var(--fundo);border-color:var(--tx);font-weight:600}
+:focus-visible{outline:2px solid #6fb1ff;outline-offset:2px}
+input[type=file]{position:absolute;opacity:0;width:1px}
+.botao:focus-within{outline:2px solid #6fb1ff}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 6px;align-items:center}
+#aviso{color:var(--mu);min-height:1.5em;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--linha);border-radius:16px;padding:18px;min-width:0}
+.numeros{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:12px}
+.numeros b{display:block;font-size:26px;font-weight:600;margin:4px 0}
+.numeros .card:first-child b{font-size:44px;font-weight:800;letter-spacing:-1.5px}
+.delta{font-size:12px}.delta.sobe{color:var(--bom)}.delta.desce{color:var(--ruim)}
+.destaques{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0;padding:0;list-style:none}
+.destaques li{border-left:3px solid var(--serie);background:var(--card);padding:12px 14px;border-radius:0 12px 12px 0;font-weight:600}
+.grade{display:grid;grid-template-columns:1.5fr 1fr;gap:12px;margin-top:12px}
+.largo{grid-column:1/-1}
+#evolucao{position:relative;margin-top:8px}
+#evolucao svg{display:block;width:100%;overflow:visible;touch-action:pan-y}
+svg text{fill:var(--mu);font-size:11px}
+.linha{display:grid;grid-template-columns:minmax(100px,34%) 1fr auto;gap:10px;align-items:center;padding:7px 6px;width:100%;text-align:left;border-color:transparent;background:none}
+.linha i{display:block;height:12px;background:var(--serie);border-radius:0 4px 4px 0;transition:width .5s}
+.semana{display:flex;gap:2px;align-items:end;height:170px;margin-top:10px}
+.semana div{flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:4px;height:100%}
+.semana i{width:min(100%,38px);background:var(--serie);border-radius:4px 4px 0 0;transition:height .5s}
+.semana div:hover i,.linha:hover i{filter:brightness(1.25)}
+#dica{position:fixed;pointer-events:none;background:#000;border:1px solid var(--linha);border-radius:8px;padding:6px 10px;font-size:12px;z-index:5}
+details{margin-top:12px}
+table{width:100%;border-collapse:collapse;margin-top:8px}td{border-top:1px solid var(--linha);padding:5px}td:last-child{text-align:right}
+#solta{position:fixed;inset:10px;border:3px dashed var(--serie);border-radius:20px;background:#000d;display:none;place-items:center;font-size:24px;font-weight:800;z-index:9}
+body.arrastando #solta{display:grid}
+footer{margin-top:18px;font-size:12px;color:var(--mu)}
+@media(max-width:860px){.numeros{grid-template-columns:1fr 1fr}.numeros .card:first-child{grid-column:1/-1}.grade{grid-template-columns:minmax(0,1fr)}.numeros b{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <main>
   <div class="topo">
-    <div><h1>Painel de vendas</h1>Envie a planilha e veja os números na hora.</div>
-    <label class="arquivo">Abrir planilha CSV <input type="file" id="arquivo" accept=".csv,text/csv"></label>
+    <div><h1>Café Aurora</h1><span class="mu">Painel de vendas</span></div>
+    <div>
+      <button type="button" id="modelo">Baixar relatório em Excel</button>
+      <label class="botao">Abrir minha planilha<input type="file" id="arquivo" accept=".xlsx,.csv,text/csv"></label>
+    </div>
+  </div>
+  <div class="filtros" id="periodos" role="group" aria-label="Período">
+    <button type="button" data-dias="30">30 dias</button><button type="button" data-dias="90">90 dias</button><button type="button" data-dias="0" aria-pressed="true">Tudo</button>
+    <select id="produto" aria-label="Produto"></select>
   </div>
   <p id="aviso" role="status"></p>
   <div class="numeros">
-    <div>Total vendido<b id="total"></b></div>
-    <div>Vendas<b id="pedidos"></b></div>
-    <div>Média por venda<b id="media"></b></div>
+    <div class="card"><span class="mu">Total vendido</span><b id="total"></b><span class="delta" id="dTotal"></span></div>
+    <div class="card"><span class="mu">Vendas</span><b id="pedidos"></b><span class="delta" id="dPedidos"></span></div>
+    <div class="card"><span class="mu">Itens</span><b id="unidades"></b><span class="delta" id="dUnidades"></span></div>
+    <div class="card"><span class="mu">Média por venda</span><b id="media"></b><span class="delta" id="dMedia"></span></div>
   </div>
-  <section><h2>Vendas por mês</h2><div id="meses" class="colunas"></div><div id="eixo" class="eixo"></div></section>
-  <section><h2>Vendas por produto</h2><div id="produtos"></div>
-    <details><summary>Ver como tabela</summary><table id="tabela"></table></details></section>
-  <footer>Projeto de demonstração com dados fictícios. A planilha é lida no seu navegador e não é enviada a lugar nenhum. Formato: data;produto;quantidade;valor unitário.</footer>
+  <ul class="destaques" id="destaques"></ul>
+  <div class="grade">
+    <section class="card largo"><h2>Evolução das vendas</h2><small id="grao"></small><div id="evolucao"></div></section>
+    <section class="card"><h2>Produtos</h2><small>Clique em um para filtrar</small><div id="produtos"></div></section>
+    <section class="card"><h2>Dia da semana</h2><small>Total vendido em cada dia</small><div id="semana" class="semana"></div></section>
+  </div>
+  <details><summary>Ver como tabela</summary><table id="tabela"></table></details>
+  <footer>Demonstração com dados fictícios. A planilha é criada e lida no seu navegador e não é enviada a lugar nenhum. O relatório baixado segue o filtro que está na tela. Aceita o Excel baixado aqui ou um CSV com data;produto;quantidade;valor unitário. Você também pode arrastar o arquivo para esta página.</footer>
 </main>
+<div id="solta">Solte a planilha aqui</div>
+<div id="dica" hidden></div>
 <script src="logica.js"></script>
+<script src="planilha.js"></script>
 <script>
+const {lerCSV, resumo, periodo, variacao, destaques, semana} = Vendas;
 const $ = id => document.getElementById(id);
 const brl = c => (c / 100).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+const dataBR = d => d.slice(8) + '/' + d.slice(5, 7);
 const el = (tag, texto) => { const e = document.createElement(tag); if (texto != null) e.textContent = texto; return e; };
-const nomeMes = m => ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][m.slice(5) - 1] + '/' + m.slice(2, 4);
+const s = (tag, a, texto) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in a) e.setAttribute(k, a[k]); if (texto != null) e.textContent = texto; return e; };
+let todas = [], dias = 0, produto = '';
 
-function desenhar({vendas, ignoradas}, origem) {
-  const r = resumo(vendas);
-  $('aviso').textContent = `${origem}: ${vendas.length} ${vendas.length === 1 ? 'venda lida' : 'vendas lidas'}` + (ignoradas ? `, ${ignoradas} linha(s) ignorada(s).` : '.');
-  $('total').textContent = brl(r.total); $('pedidos').textContent = r.pedidos; $('media').textContent = brl(r.media);
-  const maiorMes = Math.max(1, ...r.porMes.map(p => p[1])), maior = Math.max(1, ...r.porProduto.map(p => p[1]));
-  $('meses').replaceChildren(...r.porMes.map(([m, v]) => {
-    const d = el('div'), barra = el('i');
-    barra.style.height = v / maiorMes * 85 + '%'; d.title = `${nomeMes(m)}: ${brl(v)}`;
-    d.append(el('small', 'R$ ' + Math.round(v / 100).toLocaleString('pt-BR')), barra);
-    return d;
-  }));
-  $('eixo').replaceChildren(...r.porMes.map(([m]) => el('span', nomeMes(m))));
-  $('produtos').replaceChildren(...r.porProduto.map(([nome, v]) => {
-    const d = el('div'), trilho = el('span'), barra = el('i');
-    d.className = 'linha'; d.title = `${Math.round(v / r.total * 100)}% do total`;
+function dica(alvo, texto) {
+  alvo.onpointermove = e => {
+    const d = $('dica'); d.textContent = texto; d.hidden = false;
+    d.style.left = Math.min(e.clientX + 12, innerWidth - d.offsetWidth - 8) + 'px'; d.style.top = e.clientY - 36 + 'px';
+  };
+  alvo.onpointerleave = () => $('dica').hidden = true;
+}
+
+// Agrupa por semana quando há muitos dias, para a linha ficar legível.
+function serie(porDia) {
+  if (porDia.length <= 45) return {pontos: porDia, grao: 'Por dia'};
+  const t = new Map();
+  for (const [data, v] of porDia) {
+    const inicio = new Date(Date.parse(data) - ((semana(data) + 6) % 7) * 864e5).toISOString().slice(0, 10);
+    t.set(inicio, (t.get(inicio) || 0) + v);
+  }
+  return {pontos: [...t], grao: 'Por semana, a partir de cada segunda'};
+}
+function evolucao(porDia) {
+  const alvo = $('evolucao'), {pontos, grao} = serie(porDia);
+  $('grao').textContent = grao;
+  if (!pontos.length) return alvo.replaceChildren(el('p', 'Sem vendas neste período.'));
+  const L = alvo.clientWidth, A = 230, E = 56, B = A - 22, T = 12;
+  const bruto = Math.max(...pontos.map(p => p[1])) / 4, base = 10 ** Math.floor(Math.log10(bruto));
+  const passo = [1, 2, 2.5, 5, 10].find(m => m * base >= bruto) * base, topo = passo * 4;
+  const x = i => pontos.length === 1 ? (E + L) / 2 : E + (L - E - 8) * i / (pontos.length - 1), y = v => B - v / topo * (B - T);
+  const g = s('svg', {viewBox: `0 0 ${L} ${A}`, height: A, role: 'img', 'aria-label': 'Gráfico da evolução das vendas'});
+  for (let i = 0; i <= 4; i++) g.append(s('line', {x1: E, x2: L, y1: y(passo * i), y2: y(passo * i), stroke: 'var(--linha)'}),
+    s('text', {x: E - 8, y: y(passo * i) + 4, 'text-anchor': 'end'}, 'R$ ' + Math.round(passo * i / 100).toLocaleString('pt-BR')));
+  const caminho = pontos.map((p, i) => `${i ? 'L' : 'M'}${x(i)},${y(p[1])}`).join('');
+  g.append(s('path', {d: `${caminho}L${x(pontos.length - 1)},${B}L${x(0)},${B}Z`, fill: 'var(--serie)', opacity: .14}),
+    s('path', {d: caminho, fill: 'none', stroke: 'var(--serie)', 'stroke-width': 2, 'stroke-linejoin': 'round'}));
+  const cada = Math.ceil(pontos.length / Math.max(2, L / 70));
+  pontos.forEach((p, i) => { if (i % cada === 0) g.append(s('text', {x: x(i), y: A - 4, 'text-anchor': 'middle'}, dataBR(p[0]))); });
+  const mira = s('line', {y1: T, y2: B, stroke: 'var(--mu)', visibility: 'hidden'}), bola = s('circle', {r: 5, fill: 'var(--serie)', stroke: 'var(--card)', 'stroke-width': 2, visibility: 'hidden'});
+  g.append(mira, bola);
+  g.onpointermove = g.onpointerdown = e => {
+    const r = g.getBoundingClientRect(), px = (e.clientX - r.x) * L / r.width;
+    const i = Math.max(0, Math.min(pontos.length - 1, Math.round((px - E) / (L - E - 8) * (pontos.length - 1))));
+    for (const [n, a] of [[mira, {x1: x(i), x2: x(i)}], [bola, {cx: x(i), cy: y(pontos[i][1])}]]) { for (const k in a) n.setAttribute(k, a[k]); n.setAttribute('visibility', 'visible'); }
+    const d = $('dica'); d.textContent = `${dataBR(pontos[i][0])}: ${brl(pontos[i][1])}`; d.hidden = false;
+    d.style.left = Math.min(e.clientX + 12, innerWidth - d.offsetWidth - 8) + 'px'; d.style.top = e.clientY - 36 + 'px';
+  };
+  g.onpointerleave = () => { $('dica').hidden = true; mira.setAttribute('visibility', 'hidden'); bola.setAttribute('visibility', 'hidden'); };
+  alvo.replaceChildren(g);
+}
+
+function desenhar() {
+  const p = periodo(todas, dias), filtro = v => !produto || v.produto === produto;
+  const atual = p.atual.filter(filtro), r = resumo(atual), a = resumo(p.anterior.filter(filtro));
+  for (const [id, chave, f] of [['total', 'total', brl], ['pedidos', 'pedidos', String], ['unidades', 'unidades', String], ['media', 'media', brl]]) {
+    $(id).textContent = f(r[chave]);
+    const d = variacao(r[chave], a[chave]), nota = $('d' + id[0].toUpperCase() + id.slice(1));
+    nota.textContent = d === null ? (dias ? 'sem período anterior' : 'no período todo') : `${d >= 0 ? '▲' : '▼'} ${Math.abs(d)}% vs ${dias} dias antes`;
+    nota.className = 'delta ' + (d === null ? 'mu' : d >= 0 ? 'sobe' : 'desce');
+  }
+  $('destaques').replaceChildren(...destaques(p.atual).map(t => el('li', t)));
+  evolucao(r.porDia);
+  const geral = resumo(p.atual), maior = Math.max(1, ...geral.porProduto.map(x => x[1]));
+  $('produtos').replaceChildren(...geral.porProduto.map(([nome, v]) => {
+    const b = el('button'), trilho = el('span'), barra = el('i');
+    b.type = 'button'; b.className = 'linha'; b.setAttribute('aria-pressed', String(produto === nome));
     barra.style.width = v / maior * 100 + '%'; trilho.append(barra);
-    d.append(el('span', nome), trilho, el('span', brl(v)));
+    b.append(el('span', nome), trilho, el('span', brl(v)));
+    b.onclick = () => { produto = produto === nome ? '' : nome; $('produto').value = produto; desenhar(); };
+    dica(b, `${Math.round(v / geral.total * 100)}% do total`);
+    return b;
+  }));
+  const pico = Math.max(1, ...r.porSemana);
+  $('semana').replaceChildren(...['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'].map((n, i) => {
+    const d = el('div'), barra = el('i');
+    barra.style.height = r.porSemana[i] / pico * 82 + '%';
+    d.append(el('small', r.porSemana[i] ? Math.round(r.porSemana[i] / 100).toLocaleString('pt-BR') : '0'), barra, el('small', n));
+    dica(d, brl(r.porSemana[i]));
     return d;
   }));
-  $('tabela').replaceChildren(...[...r.porMes.map(([m, v]) => [nomeMes(m), v]), ...r.porProduto].map(([n, v]) => {
-    const tr = el('tr'); tr.append(el('td', n), el('td', brl(v))); return tr;
-  }));
+  $('tabela').replaceChildren(...geral.porProduto.map(([n, v]) => { const tr = el('tr'); tr.append(el('td', n), el('td', brl(v))); return tr; }));
 }
 
-// exemplo fictício de uma cafeteria: 6 meses, sempre igual
+function carregar({vendas, ignoradas}, origem) {
+  todas = vendas; produto = '';
+  $('aviso').textContent = `${origem}: ${vendas.length} ${vendas.length === 1 ? 'venda lida' : 'vendas lidas'}` + (ignoradas ? `, ${ignoradas} linha(s) ignorada(s).` : '.');
+  const nomes = [...new Set(vendas.map(v => v.produto))].sort();
+  $('produto').replaceChildren(new Option('Todos os produtos', ''), ...nomes.map(n => new Option(n, n)));
+  desenhar();
+}
+
+// Exemplo fictício e sempre igual: 6 meses de uma cafeteria, com sábado mais movimentado.
 const PRODUTOS = [['Café coado', 6], ['Cappuccino', 12], ['Pão de queijo', 5], ['Fatia de bolo', 14], ['Sanduíche', 22]];
-const linhas = ['data;produto;quantidade;valor unitário'];
-for (let i = 0; i < 180; i++) {
-  const [nome, preco] = PRODUTOS[(i * 7 + Math.floor(i / 11)) % 5], mes = Math.floor(i / 30) + 7;
-  linhas.push(`${String(i % 28 + 1).padStart(2, '0')}/${String(mes).padStart(2, '0')}/2026;${nome};${1 + (i * 5) % 4 + Math.floor(mes / 10)};${preco},00`);
+function exemplo() {
+  const linhas = ['data;produto;quantidade;valor unitário'];
+  let semente = 7;
+  const sorte = n => (semente = semente * 48271 % 2147483647) % n;
+  for (let t = Date.UTC(2026, 6, 1), i = 0; t <= Date.UTC(2026, 11, 26); t += 864e5, i++) {
+    const d = new Date(t), dow = d.getUTCDay(), data = d.toISOString().slice(0, 10).split('-').reverse().join('/');
+    if (!dow) continue;
+    const quantas = 4 + sorte(4) + (dow === 6 ? 6 : dow === 5 ? 3 : 0) + Math.floor(i / 45);
+    for (let v = 0; v < quantas; v++) { const [nome, preco] = PRODUTOS[Math.min(sorte(5), sorte(6))]; linhas.push(`${data};${nome};${1 + sorte(3)};${preco},00`); }
+  }
+  return linhas.join('\n');
 }
-desenhar(lerCSV(linhas.join('\n')), 'Dados de exemplo');
 
-$('arquivo').onchange = async e => {
-  const f = e.target.files[0];
+document.querySelectorAll('[data-dias]').forEach(b => b.onclick = () => {
+  dias = Number(b.dataset.dias);
+  document.querySelectorAll('[data-dias]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  desenhar();
+});
+$('produto').onchange = e => { produto = e.target.value; desenhar(); };
+async function abrir(f) {
   if (!f) return;
   const bytes = await f.arrayBuffer();
-  let texto = new TextDecoder('utf-8').decode(bytes);
-  if (texto.includes('\uFFFD')) texto = new TextDecoder('windows-1252').decode(bytes); // CSV salvo pelo Excel
-  try { desenhar(lerCSV(texto), f.name); }
-  catch (erro) { $('aviso').textContent = erro.message; }
+  try {
+    let texto;
+    if (/\.xlsx$/i.test(f.name)) texto = await Planilha.lerXLSX(bytes);
+    else {
+      texto = new TextDecoder('utf-8').decode(bytes);
+      if (texto.includes('\uFFFD')) texto = new TextDecoder('windows-1252').decode(bytes); // CSV salvo pelo Excel
+    }
+    carregar(lerCSV(texto), f.name);
+  } catch (erro) { $('aviso').textContent = erro.message; }
+}
+$('arquivo').onchange = e => abrir(e.target.files[0]);
+addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('arrastando'); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('arrastando'); });
+addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('arrastando'); abrir(e.dataTransfer.files[0]); });
+$('modelo').onclick = () => {
+  const vendas = periodo(todas, dias).atual.filter(v => !produto || v.produto === produto);
+  if (!vendas.length) return void ($('aviso').textContent = 'Não há vendas nesse filtro para baixar.');
+  const filtro = (dias ? `últimos ${dias} dias` : 'todo o período') + (produto ? `, só ${produto}` : '');
+  const a = el('a');
+  a.href = URL.createObjectURL(new Blob([Planilha.gerarXLSX({vendas, periodo: filtro})], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  a.download = 'cafe-aurora-vendas.xlsx'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
+let largura = 0;
+new ResizeObserver(([e]) => { const w = Math.round(e.contentRect.width); if (w && w !== largura) { largura = w; if (todas.length) desenhar(); } }).observe($('evolucao'));
+carregar(lerCSV(exemplo()), 'Dados de exemplo');
 </script>
 </body>
 </html>
