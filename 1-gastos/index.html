@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gastos da Casa (demonstração)</title>
+<script>try { document.documentElement.dataset.theme = localStorage.getItem('tema') || 'dark'; } catch {}</script>
+<link rel="stylesheet" href="static/estilo.css">
+</head>
+<body>
+
+<div class="fundo" aria-hidden="true"><i></i><i></i></div>
+
+<aside class="lateral">
+  <div class="marca"><span class="logo" aria-hidden="true">🏠</span><div><h1>Gastos da Casa</h1><small>casa e carro</small></div></div>
+  <nav>
+    <button type="button" data-aba="painel" class="on"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z"/></svg><span>Painel</span></button>
+    <button type="button" data-aba="lanc"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Lançamentos</span></button>
+    <button type="button" data-aba="carro"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16v-4l2-5h12l2 5v4zM4 12h16M7 16v3M17 16v3"/></svg><span>Carro</span></button>
+    <button type="button" data-aba="orc"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9zM15 3.5A9 9 0 0 1 20.5 9H15z"/></svg><span>Orçamentos</span></button>
+    <button type="button" data-aba="metas"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01"/></svg><span>Metas</span></button>
+    <button type="button" data-aba="fixas"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 4v4h-4M20 15a8 8 0 0 1-14 3l-2-2M4 20v-4h4"/></svg><span>Contas fixas</span></button>
+    
+  </nav>
+  <div class="rodape">
+    <a class="botao" href="#exportar">Exportar CSV</a>
+    <button type="button" id="tema" aria-label="Alternar tema claro ou escuro">◐</button>
+  </div>
+</aside>
+
+<main>
+  <div class="topo">
+    <h2 id="tituloPagina">Painel</h2>
+    <div class="periodo">
+      <button type="button" id="mesAnterior" aria-label="Mês anterior">‹</button>
+      <input type="month" id="mes" aria-label="Mês">
+      <button type="button" id="mesProximo" aria-label="Próximo mês">›</button>
+    </div>
+    <button type="button" class="p" id="novo" title="Atalho: tecla N">＋ Novo lançamento</button>
+  </div>
+
+<section id="painel" class="aba on">
+  <div class="card heroi">
+    <div>
+      <small>Sobra no mês</small>
+      <b id="vSobra" class="grandao">—</b>
+      <small id="nSobra"></small>
+    </div>
+    <div id="anelGasto" class="anel grande"></div>
+  </div>
+  <div class="grade">
+    <div class="card"><small>Entradas</small><b id="vEntradas">—</b><small id="nEntradas"></small><div id="sEntradas" class="faisca"></div></div>
+    <div class="card"><small>Gastos</small><b id="vGastos">—</b><small id="nGastos"></small><div id="sGastos" class="faisca"></div></div>
+    <div class="card"><small>Falta pagar</small><b id="vFalta">—</b><small id="nFalta"></small></div>
+    <div class="card"><small>Média por dia</small><b id="vMedia">—</b><small id="nMedia"></small></div>
+  </div>
+  <div class="duas">
+    <div class="card"><h3>Entradas e gastos · 6 meses</h3>
+      <div class="legenda"><span><i class="s2"></i>Entradas</span><span><i class="s1"></i>Gastos</span><small>clique num mês para abrir</small></div>
+      <div id="historico" class="grafico"></div>
+      <details><summary>Ver como tabela</summary><table id="tabelaHistorico"></table></details>
+    </div>
+    <div class="card"><h3>Gastos acumulados no mês</h3>
+      <small>passe o mouse para ver dia a dia</small>
+      <div id="acumulado" class="grafico"></div>
+    </div>
+    <div class="card"><h3>Para onde foi o dinheiro</h3><small>clique para ver os lançamentos</small><div id="porCategoria" class="rosca"></div></div>
+    <div class="card"><h3>Próximas contas</h3><div id="proximas"></div></div>
+    <div class="card"><h3>Por pessoa</h3><div id="porPessoa"></div></div>
+    <div class="card"><h3>Maiores gastos do mês</h3><div id="maiores"></div></div>
+  </div>
+</section>
+
+<section id="lanc" class="aba">
+  <div class="card">
+    <input id="busca" type="search" placeholder="Buscar por descrição, categoria ou pessoa" aria-label="Buscar">
+    <div id="filtros" class="chips">
+      <button type="button" data-filtro="todos" class="on">Todos</button>
+      <button type="button" data-filtro="gasto">Gastos</button>
+      <button type="button" data-filtro="entrada">Entradas</button>
+      <button type="button" data-filtro="apagar">A pagar</button>
+    </div>
+    <div id="lista"></div>
+  </div>
+</section>
+
+<section id="carro" class="aba">
+  <div class="grade">
+    <div class="card destaque"><small>Carro no mês</small><b id="vCarroMes">—</b><small id="nCarroMes"></small></div>
+    <div class="card"><small id="rCarroAno">Carro no ano</small><b id="vCarroAno">—</b><small>total do ano</small></div>
+  </div>
+  <div class="card"><h3>Novo gasto do carro</h3><form id="formCarro">
+    <select name="carro" aria-label="Tipo de gasto"><option>Combustível</option><option>Manutenção</option><option>Seguro</option><option>IPVA/Licenciamento</option><option>Parcela do carro</option><option>Pneus</option><option>Lavagem</option><option>Estacionamento/Pedágio</option><option>Multa</option><option>Outros</option></select>
+    <input name="valor" placeholder="Valor (120,50)" aria-label="Valor" inputmode="decimal" required>
+    <input name="data" type="date" aria-label="Data" required>
+    <input name="nota" placeholder="Detalhe (opcional)" aria-label="Detalhe" maxlength="30">
+    <input name="km" placeholder="Km do carro (opcional)" aria-label="Quilometragem" inputmode="numeric" maxlength="7">
+    <label><input type="checkbox" name="pago" checked> Já pago</label>
+    <label><input type="checkbox" name="fixa"> Repete todo mês</label>
+    <button class="p">Adicionar</button>
+  </form></div>
+  <div class="card"><h3>Por tipo no mês</h3><small>clique num tipo para filtrar a lista</small><div id="porTipoCarro"></div></div>
+  <div class="card"><h3 id="tituloListaCarro">Gastos do carro no mês</h3><div id="listaCarro"></div></div>
+</section>
+
+<section id="orc" class="aba"><div class="card"><h3>Limite por categoria</h3>
+  <form id="formOrc"><select name="categoria" aria-label="Categoria"><option>Moradia</option><option>Água/Luz/Internet</option><option>Mercado</option><option>Carro</option><option>Transporte</option><option>Saúde</option><option>Educação</option><option>Lazer</option><option>Dívidas</option><option>Salário/Renda</option><option>Outros</option></select>
+  <input name="limite" placeholder="Limite mensal (0 remove)" aria-label="Limite mensal" required><button class="p">Definir</button></form>
+  <div id="orcamentos"></div></div></section>
+
+<section id="metas" class="aba">
+  <div class="card"><h3>Nova meta de economia</h3>
+    <form id="formMeta"><input name="nome" placeholder="Meta (ex.: reserva)" aria-label="Nome da meta" required>
+    <input name="alvo" placeholder="Valor alvo" aria-label="Valor alvo" required><button class="p">Criar</button></form></div>
+  <div id="listaMetas" class="grade metas"></div>
+</section>
+
+<section id="fixas" class="aba"><div class="card"><h3>Contas que se repetem</h3><div id="listaFixas"></div></div></section>
+
+
+</main>
+
+<button type="button" id="fab" class="p" aria-label="Novo lançamento">＋</button>
+
+<dialog id="janela" aria-labelledby="tituloForm">
+  <h3 id="tituloForm">Novo lançamento</h3>
+  <form id="form">
+    <div class="alternar">
+      <label><input type="radio" name="tipo" value="gasto" checked><span>Gasto</span></label>
+      <label><input type="radio" name="tipo" value="entrada"><span>Entrada</span></label>
+    </div>
+    <input name="valor" class="valorzao" placeholder="R$ 0,00" aria-label="Valor" inputmode="decimal" required autofocus>
+    <input name="descricao" placeholder="Descrição" aria-label="Descrição" maxlength="60" required>
+    <select name="categoria" aria-label="Categoria"><option>Moradia</option><option>Água/Luz/Internet</option><option>Mercado</option><option>Carro</option><option>Transporte</option><option>Saúde</option><option>Educação</option><option>Lazer</option><option>Dívidas</option><option>Salário/Renda</option><option>Outros</option></select>
+    <input name="pessoa" placeholder="Quem paga (opcional)" aria-label="Quem paga" maxlength="30">
+    <input name="data" type="date" aria-label="Data" required>
+    <label><input type="checkbox" name="pago"> Pago/recebido</label>
+    <label id="rotuloFixa"><input type="checkbox" name="fixa"> Repete todo mês</label>
+    <p id="erroForm" class="neg" role="alert"></p>
+    <button type="button" id="cancelar">Cancelar</button><button class="p">Salvar</button>
+  </form>
+</dialog>
+
+<div id="avisos" role="status"></div>
+<div id="dica" role="status" hidden></div>
+<script src="demo-api.js"></script>
+<script src="static/graficos.js"></script>
+<script src="static/app.js"></script>
+</body>
+</html>
