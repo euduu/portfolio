@@ -229,5 +229,6 @@ let largura = 0;
 new ResizeObserver(([e]) => { const w = Math.round(e.contentRect.width); if (w && w !== largura) { largura = w; if (todas.length) desenhar(); } }).observe($('evolucao'));
 carregar(lerCSV(exemplo()), 'Dados de exemplo');
 </script>
+<script src="../voltar.js"></script>
 </body>
 </html>
