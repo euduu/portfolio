@@ -37,15 +37,28 @@ function matriz(no) {
     tx, ty, tz, 1];
 }
 
+// Os pontos de uma parte: os vértices do arquivo ou, se vierem comprimidos, os cantos da caixa em volta.
+const TIPOS = {5120: ['readInt8', 1, 127], 5121: ['readUInt8', 1, 255], 5122: ['readInt16LE', 2, 32767],
+  5123: ['readUInt16LE', 2, 65535], 5125: ['readUInt32LE', 4, 4294967295], 5126: ['readFloatLE', 4, 1]};
+function pontos({json, bin}, indice) {
+  const ac = json.accessors[indice], [ler, bytes, maximo] = TIPOS[ac.componentType] || TIPOS[5126];
+  // Inteiros "normalizados" (modelos quantizados) valem uma fração do maior número do tipo.
+  const real = v => ac.normalized ? Math.max(v / maximo, -1) : v;
+  if (ac.bufferView === undefined) return Array.from({length: 8}, (_, canto) =>
+    [0, 1, 2].map(e => real((canto >> e & 1 ? ac.max : ac.min)[e])));
+  const vista = json.bufferViews[ac.bufferView], passo = vista.byteStride || bytes * 3;
+  const inicio = (vista.byteOffset || 0) + (ac.byteOffset || 0);
+  return Array.from({length: ac.count}, (_, i) => [0, 1, 2].map(e => real(bin[ler](inicio + i * passo + e * bytes))));
+}
+
 // Tamanho do modelo em metros, contando as transformações de cada parte.
-export function medidas({json}) {
+export function medidas(modelo) {
+  const {json} = modelo;
   const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
   const visitar = (indice, pai) => {
     const no = json.nodes[indice], m = vezes(pai, matriz(no));
     if (no.mesh !== undefined) for (const parte of json.meshes[no.mesh].primitives) {
-      const ac = json.accessors[parte.attributes.POSITION];
-      for (let canto = 0; canto < 8; canto++) {
-        const v = [0, 1, 2].map(e => (canto >> e & 1 ? ac.max : ac.min)[e]);
+      for (const v of pontos(modelo, parte.attributes.POSITION)) {
         for (let e = 0; e < 3; e++) {
           const p = m[e] * v[0] + m[4 + e] * v[1] + m[8 + e] * v[2] + m[12 + e];
           min[e] = Math.min(min[e], p); max[e] = Math.max(max[e], p);

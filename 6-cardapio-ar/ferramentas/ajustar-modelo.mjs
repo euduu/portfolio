@@ -5,7 +5,10 @@ import {pathToFileURL} from 'node:url';
 import {lerGlb, escreverGlb, medidas} from './glb.mjs';
 
 export function ajustar(glb, larguraM) {
-  const modelo = lerGlb(glb), {json, bin} = modelo, m = medidas(modelo);
+  const modelo = lerGlb(glb), {json, bin} = modelo;
+  if (json.extensionsRequired?.includes('EXT_meshopt_compression'))
+    throw new Error('Modelo comprimido com meshopt: a página não abre. Baixe de novo sem compressão.');
+  const m = medidas(modelo);
   const k = larguraM / Math.max(m.largura, m.profundidade);
   // Um nó novo por fora de tudo: os vértices não são alterados.
   const cena = json.scenes[json.scene || 0];

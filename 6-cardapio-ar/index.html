@@ -89,13 +89,16 @@ const el = (tag, texto, classe) => { const e = document.createElement(tag); if (
 const arquivo = p => `modelos/${p.id}.glb`;
 function abrir(p) {
   $('titulo').textContent = p.nome;
-  $('aviso').textContent = 'Carregando o 3D...';
+  // Reabrir o mesmo item não dispara "load" de novo: o aviso sai na hora.
+  if ($('mv').getAttribute('src') === arquivo(p) && $('mv').loaded) avisar();
+  else $('aviso').textContent = 'Carregando o 3D...';
   $('mv').setAttribute('alt', p.nome + ' em 3D');
   $('mv').setAttribute('src', arquivo(p));
   $('janela').showModal();
 }
 // Depois de carregar, avisa quem está em um aparelho sem realidade aumentada.
-$('mv').addEventListener('load', () => $('aviso').textContent = $('mv').canActivateAR ? '' : 'Abra no celular para ver na mesa.');
+function avisar() { $('aviso').textContent = $('mv').canActivateAR ? '' : 'Abra no celular para ver na mesa.'; }
+$('mv').addEventListener('load', avisar);
 $('mv').addEventListener('error', () => $('aviso').textContent = 'Não foi possível carregar o 3D.');
 let secao, caixa;
 for (const p of ITENS) {
