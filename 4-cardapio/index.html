@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lanches da Praça (demonstração)</title>
+<style>
+:root{--gema:#ffc62e;--noite:#1d1a39;--branco:#fff;--nevoa:#f4f4f8;--linha:#dddce8;
+  --titulo:"Arial Rounded MT Bold",Nunito,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 "Segoe UI",system-ui,sans-serif;background:var(--branco);color:var(--noite)}
+header{background:var(--gema);padding:32px max(20px,calc((100% - 940px)/2))}
+h1{margin:0;font:700 clamp(36px,6vw,64px)/1.05 var(--titulo)}
+h2{font:700 24px var(--titulo);margin:28px 0 4px}
+main{max-width:980px;margin:0 auto;padding:0 20px 40px;display:grid;grid-template-columns:1fr 340px;gap:36px;align-items:start}
+.item{display:flex;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--linha)}
+.item div{flex:1}
+.item small{display:block;color:#5d5a78}
+.item b{white-space:nowrap}
+button,input{font:inherit;color:inherit;border-radius:12px;border:2px solid var(--noite);padding:9px 14px;background:var(--branco)}
+button{cursor:pointer;font-weight:700}
+button:hover{background:var(--gema)}
+:focus-visible{outline:3px solid #6b5cff;outline-offset:2px}
+aside{position:sticky;top:12px;margin-top:28px;background:var(--nevoa);padding:20px 18px 28px;
+  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%}
+aside h2{margin-top:0}
+.linha{display:flex;gap:8px;align-items:center;padding:6px 0}
+.linha span{flex:1}
+.linha button{padding:0 10px}
+.total{display:flex;justify-content:space-between;border-top:2px dashed var(--noite);margin-top:8px;padding-top:8px;font-size:20px;font-weight:700}
+input{width:100%;margin-top:8px}
+#enviar{width:100%;margin-top:12px;background:var(--noite);color:var(--branco)}
+#enviar:disabled{opacity:.4;cursor:not-allowed}
+footer{text-align:center;font-size:14px;color:#5d5a78;padding:0 20px 28px}
+@media(max-width:760px){main{grid-template-columns:1fr}aside{position:static}}
+</style>
+</head>
+<body>
+<header><h1>Lanches da Praça</h1>Monte o pedido e envie pelo WhatsApp.</header>
+<main>
+  <div id="cardapio"></div>
+  <aside>
+    <h2>Seu pedido</h2>
+    <div id="carrinho"></div>
+    <div class="total"><span>Total</span><span id="total">R$ 0,00</span></div>
+    <input id="nome" placeholder="Seu nome" aria-label="Seu nome" maxlength="60">
+    <input id="endereco" placeholder="Endereço (vazio = retirar)" aria-label="Endereço de entrega" maxlength="120">
+    <button id="enviar" disabled>Enviar pelo WhatsApp</button>
+    <small id="dica"></small>
+  </aside>
+</main>
+<footer>Projeto de demonstração. A lanchonete e os preços são fictícios.</footer>
+<script src="logica.js"></script>
+<script>
+const MENU = {
+  'Lanches': [['X-salada', 'Carne, queijo, alface e tomate', 2200], ['X-bacon', 'Carne, queijo e bacon crocante', 2600], ['Veggie', 'Hambúrguer de grão-de-bico', 2400]],
+  'Porções': [['Batata frita', '400 g', 1800], ['Anéis de cebola', '300 g', 2000]],
+  'Bebidas': [['Suco natural', 'Laranja ou limão, 400 ml', 850], ['Refrigerante', 'Lata', 600]]
+};
+const qtds = new Map();
+const $ = id => document.getElementById(id);
+const el = (tag, texto, classe) => { const e = document.createElement(tag); if (texto) e.textContent = texto; if (classe) e.className = classe; return e; };
+const botao = (texto, rotulo, acao) => { const b = el('button', texto); b.type = 'button'; b.setAttribute('aria-label', rotulo); b.onclick = acao; return b; };
+const itens = () => [...qtds].map(([nome, i]) => ({nome, ...i}));
+
+function mudar(nome, preco, passo) {
+  const qtd = (qtds.get(nome)?.qtd || 0) + passo;
+  if (qtd > 0) qtds.set(nome, {preco, qtd}); else qtds.delete(nome);
+  desenhar();
+}
+function desenhar() {
+  $('carrinho').replaceChildren(...itens().map(i => {
+    const l = el('div', '', 'linha');
+    l.append(el('span', `${i.qtd}x ${i.nome}`), botao('−', 'Tirar ' + i.nome, () => mudar(i.nome, i.preco, -1)), botao('+', 'Mais ' + i.nome, () => mudar(i.nome, i.preco, 1)));
+    return l;
+  }));
+  if (!qtds.size) $('carrinho').textContent = 'Nada ainda. Toque em "Adicionar".';
+  $('total').textContent = reais(total(itens()));
+  const pronto = qtds.size && $('nome').value.trim();
+  $('enviar').disabled = !pronto;
+  $('dica').textContent = qtds.size && !pronto ? 'Escreva seu nome para enviar.' : '';
+}
+for (const [grupo, produtos] of Object.entries(MENU)) {
+  $('cardapio').append(el('h2', grupo));
+  for (const [nome, detalhe, preco] of produtos) {
+    const item = el('div', '', 'item'), texto = el('div');
+    texto.append(el('strong', nome), el('small', detalhe));
+    item.append(texto, el('b', reais(preco)), botao('Adicionar', 'Adicionar ' + nome, () => mudar(nome, preco, 1)));
+    $('cardapio').append(item);
+  }
+}
+$('nome').oninput = desenhar;
+$('enviar').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(mensagem(itens(), $('nome').value, $('endereco').value)), '_blank', 'noopener');
+// ?exemplo preenche um pedido para as imagens do portfólio
+if (location.search === '?exemplo') { mudar('X-bacon', 2600, 2); mudar('Batata frita', 1800, 1); mudar('Suco natural', 850, 2); }
+desenhar();
+</script>
+</body>
+</html>
