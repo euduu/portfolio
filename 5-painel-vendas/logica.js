@@ -3,6 +3,14 @@
   const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
   const iso = t => new Date(t).toISOString().slice(0, 10);
 
+  // "12,50", "1.234,56" e "6.50": o último ponto ou vírgula seguido de 1 ou 2 algarismos separa os centavos.
+  function centavos(texto) {
+    const t = texto.replace(/[R$\s]/g, '');
+    const [, inteiro, resto = ''] = t.match(/^(.*?)(?:[.,](\d{1,2}))?$/);
+    const n = inteiro.replace(/[.,]/g, '');
+    return /^\d+$/.test(n) ? Number(n + resto.padEnd(2, '0')) : NaN;
+  }
+
   function lerCSV(texto) {
     const linhas = texto.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
     const cabecalho = (linhas.shift() || '').toLowerCase().split(';').map(c => c.trim());
@@ -13,11 +21,11 @@
     for (const linha of linhas) {
       const campos = linha.split(';').map(c => c.trim());
       const [data, produto, qtdTexto, valorTexto] = col.map(i => campos[i] || '');
-      const m = data.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-      const dia = m && `${m[3]}-${m[2]}-${m[1]}`;
+      const m = data.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      const dia = m && `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
       const real = m && +m[2] <= 12 && iso(Date.UTC(+m[3], m[2] - 1, +m[1])) === dia;
       const qtd = Number(qtdTexto);
-      const valor = Math.round(Number(valorTexto.replace(/[R$\s.]/g, '').replace(',', '.')) * 100);
+      const valor = centavos(valorTexto);
       if (real && produto && Number.isInteger(qtd) && qtd > 0 && valor > 0) vendas.push({data: dia, produto, qtd, total: qtd * valor});
       else ignoradas++;
     }
