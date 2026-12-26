@@ -71,12 +71,6 @@ export function bloco(contorno, altura, {redondo = .35, quina = redondo, relevo 
     return [p[0] * (1 + d), p[1] + d * altura * .5, p[2] * (1 + d)];
   };
 }
-// Peça redonda torneada (prato, potinho): perfil [[raio, altura], ...] do centro de baixo ao centro de cima.
-export const torno = perfil => (u, v) => {
-  const s = v * (perfil.length - 1), i = Math.min(perfil.length - 2, Math.floor(s)), k = s - i, t = u * 2 * Math.PI;
-  const r = mistura(perfil[i][0], perfil[i + 1][0], k);
-  return [r * Math.cos(t), mistura(perfil[i][1], perfil[i + 1][1], k), r * Math.sin(t)];
-};
 // Tubo ao longo de um caminho c(v) -> ponto, com grossura r(v).
 export const tubo = (c, r) => (u, v) => {
   const p = c(v), q = c(Math.min(1, v + .001)), o = c(Math.max(0, v - .001));
