@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Barbearia Dois Pentes (demonstração)</title>
+<style>
+:root{--verde:#17372c;--giz:#f3f5f1;--latao:#c9a24b;--vermelho:#b3332b;--tinta:#14211c;
+  --titulo:Bahnschrift,"Roboto Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:17px/1.6 "Segoe UI",system-ui,sans-serif;background:var(--giz);color:var(--tinta);
+  border-left:14px solid transparent;border-image:repeating-linear-gradient(135deg,var(--vermelho) 0 14px,#fff 14px 28px,#24508f 28px 42px,#fff 42px 56px) 0 0 0 14}
+h1,h2{font-family:var(--titulo);line-height:1.05;margin:0 0 16px;text-wrap:balance}
+h1{font-size:clamp(48px,9vw,112px);font-weight:700}
+h2{font-size:34px}
+section,header,footer{padding:56px max(24px,calc((100% - 960px)/2))}
+header{background:var(--verde);color:var(--giz);min-height:78vh;display:flex;flex-direction:column;justify-content:center}
+header p{max-width:34ch;font-size:20px;margin:0 0 28px}
+.botao{display:inline-block;background:var(--latao);color:var(--tinta);font-weight:700;padding:14px 26px;border-radius:4px;text-decoration:none;align-self:flex-start}
+.botao:hover{filter:brightness(1.08)}
+:focus-visible{outline:3px solid var(--vermelho);outline-offset:3px}
+ul{list-style:none;margin:0;padding:0}
+.precos li{display:flex;align-items:baseline;gap:10px;font-size:21px;padding:10px 0}
+.precos li i{flex:1;border-bottom:2px dotted #9aa89f}
+.precos b{font-family:var(--titulo);font-size:26px}
+.duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:40px}
+.horas li{display:flex;justify-content:space-between;border-bottom:1px solid #cfd8d2;padding:8px 0}
+.faixa{background:var(--verde);color:var(--giz)}
+footer{font-size:14px;color:#4d5c55}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Barbearia<br>Dois Pentes</h1>
+  <p>Corte e barba com hora marcada, sem fila no sábado. Rua das Acácias, 120, Centro.</p>
+  <a class="botao" href="#precos">Ver preços</a>
+</header>
+<main>
+<section id="precos">
+  <h2>Preços</h2>
+  <ul class="precos">
+    <li>Corte <i></i> <b>R$ 40</b></li>
+    <li>Barba com toalha quente <i></i> <b>R$ 30</b></li>
+    <li>Corte e barba <i></i> <b>R$ 60</b></li>
+    <li>Corte infantil <i></i> <b>R$ 35</b></li>
+  </ul>
+</section>
+<section class="duas">
+  <div>
+    <h2>Horários</h2>
+    <ul class="horas">
+      <li><span>Segunda a sexta</span><span>9h às 19h</span></li>
+      <li><span>Sábado</span><span>9h às 19h</span></li>
+      <li><span>Domingo</span><span>Fechado</span></li>
+    </ul>
+  </div>
+  <div>
+    <h2>Onde fica</h2>
+    <p>Rua das Acácias, 120, Centro.<br>Em frente à praça, com vaga para estacionar.</p>
+  </div>
+</section>
+<section class="faixa">
+  <h2>Marque seu horário</h2>
+  <p>Diga o dia e o serviço que a gente confirma na hora.</p>
+  <a class="botao" href="https://wa.me/?text=Ol%C3%A1!%20Quero%20marcar%20um%20hor%C3%A1rio%20na%20barbearia." target="_blank" rel="noopener">Chamar no WhatsApp</a>
+</section>
+</main>
+<footer>Projeto de demonstração. A barbearia, o endereço e os preços são fictícios.</footer>
+</body>
+</html>
