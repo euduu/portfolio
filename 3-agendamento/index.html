@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agendamento Dois Pentes (demonstração)</title>
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Jost:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--petroleo:#0f2e2b;--noite:#0a201e;--latao:#d8ab4e;--leite:#f4efe4;--vinho:#9e2b2f;--cinza:#d9d2c3;--t:Limelight,"Bahnschrift",serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:16px/1.5 Jost,"Segoe UI",sans-serif;background:var(--noite);color:var(--leite)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #7fd1ff;outline-offset:2px}
+header{text-align:center;padding:26px 20px 8px}
+h1{font:400 clamp(30px,5vw,48px)/1.1 var(--t);color:var(--latao);margin:0}
+header p{margin:6px 0 0;opacity:.8}
+main{max-width:1060px;margin:0 auto;padding:20px;display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:24px;align-items:start}
+.cliente{background:var(--leite);color:var(--petroleo);border-radius:28px;padding:22px;border:8px solid #000}
+h2{font:400 24px var(--t);margin:0 0 4px}
+.passo{margin-top:18px;font-weight:700}
+.servicos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.servicos button,.dias button,.horas button{background:#fff;border:1.5px solid var(--cinza);border-radius:12px;padding:10px}
+.servicos button{text-align:left}.servicos small{display:block;opacity:.7}
+button[aria-pressed=true]{background:var(--petroleo)!important;border-color:var(--petroleo)!important;color:var(--leite)}
+.dias{display:flex;gap:6px;overflow:auto;padding:6px 0}
+.dias button{min-width:62px;line-height:1.15}.dias b{display:block;font-size:22px}
+.dias button:disabled{opacity:.35;cursor:not-allowed}
+.horas{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.campo{width:100%;margin-top:8px;padding:11px 12px;border-radius:12px;border:1.5px solid var(--cinza);background:#fff}
+.confirmar{width:100%;margin-top:14px;padding:14px;border:0;border-radius:12px;background:var(--vinho);color:#fff;font-weight:700}
+#aviso{min-height:1.5em;text-align:center;margin:8px 0 0;font-weight:700}
+.painel{background:var(--petroleo);border:1px solid #2a524d;border-radius:20px;padding:22px}
+.topo{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.numeros{display:flex;gap:10px;margin:14px 0}
+.numeros div{flex:1;background:#0b2421;border-radius:14px;padding:12px}
+.numeros b{display:block;font:400 30px var(--t);color:var(--latao)}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;min-height:54px;border-top:1px solid #2a524d;padding:6px 0}
+li time{font-weight:700;font-variant-numeric:tabular-nums}
+li.livre{opacity:.45}
+li.novo{animation:chegou 2.4s ease}
+@keyframes chegou{0%{background:var(--latao);color:var(--noite);transform:scale(1.04)}100%{background:transparent}}
+li small{display:block;opacity:.75}
+li button{background:none;border:1px solid #47706a;border-radius:8px;padding:5px 12px}
+footer{text-align:center;padding:6px 20px 30px;font-size:14px;opacity:.65}
+footer button{background:none;border:0;text-decoration:underline}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);padding:14px}.cliente{border-width:4px;padding:16px}}
+@media(prefers-reduced-motion:reduce){li.novo{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Dois Pentes</h1>
+  <p>Marque um horário de um lado e veja chegar na agenda do outro.</p>
+</header>
+<main>
+  <section class="cliente" aria-label="Tela do cliente">
+    <h2>Seu horário</h2>
+    <div class="passo">Serviço</div><div class="servicos" id="servicos"></div>
+    <div class="passo">Dia</div><div class="dias" id="dias"></div>
+    <div class="passo">Horário</div><div class="horas" id="horas"></div>
+    <form id="form">
+      <input class="campo" name="nome" placeholder="Seu nome" aria-label="Seu nome" maxlength="60">
+      <input class="campo" name="telefone" placeholder="Telefone" aria-label="Telefone" type="tel" maxlength="20">
+      <button class="confirmar">Marcar horário</button>
+    </form>
+    <p id="aviso" role="status"></p>
+  </section>
+  <section class="painel" aria-label="Tela do dono">
+    <div class="topo"><h2>Agenda do dono</h2><span id="quando"></span></div>
+    <div class="numeros">
+      <div><b id="qtd"></b>marcados</div><div><b id="vagas"></b>vagas</div><div><b id="caixa"></b>previsto</div>
+    </div>
+    <ol id="agenda"></ol>
+  </section>
+</main>
+<footer>Demonstração: os dados ficam só no seu navegador. Na versão com servidor a agenda do dono tem senha. <button type="button" id="zerar">Recomeçar</button></footer>
+<script src="logica.js"></script>
+<script>
+const {SERVICOS, HORAS, iso, livres, marcar} = Agenda;
+const $ = id => document.getElementById(id);
+const el = (tag, texto, classe) => { const e = document.createElement(tag); if (texto != null) e.textContent = texto; if (classe) e.className = classe; return e; };
+const CHAVE = 'doispentes-demo';
+const SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+let escolha = {servico: new URLSearchParams(location.search).get('servico') || 'corte', data: '', hora: ''}, lista, novo = 0;
+
+const hoje = new Date();
+const datas = Array.from({length: 10}, (_, i) => new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + i));
+escolha.data = iso(datas.find(d => livres(iso(d), new Date(), []).length));
+if (!SERVICOS[escolha.servico]) escolha.servico = 'corte';
+
+function exemplo() {
+  const d = escolha.data, a = (hora, nome, servico, n) => ({id: n, data: d, hora, nome, servico, telefone: '11 90000-0000'});
+  return [a('10:00', 'Pedro Exemplo', 'corte', 1), a('14:00', 'Marcos Modelo', 'combo', 2), a('17:00', 'João Teste', 'barba', 3)];
+}
+function ler() {
+  try { const l = JSON.parse(localStorage.getItem(CHAVE)); if (Array.isArray(l)) return l; } catch {}
+  return exemplo();
+}
+function gravar() { try { localStorage.setItem(CHAVE, JSON.stringify(lista)); } catch {} }
+
+function botao(conteudo, ativo, acao) {
+  const b = el('button'); b.type = 'button'; b.append(...conteudo); b.setAttribute('aria-pressed', String(ativo)); b.onclick = acao; return b;
+}
+function desenhar() {
+  const agora = new Date(), {data, hora} = escolha;
+  $('servicos').replaceChildren(...Object.entries(SERVICOS).map(([id, [nome, preco]]) =>
+    botao([el('strong', nome), el('small', 'R$ ' + preco)], escolha.servico === id, () => { escolha.servico = id; desenhar(); })));
+  $('dias').replaceChildren(...datas.map(d => {
+    const b = botao([SEMANA[d.getDay()], el('b', d.getDate())], data === iso(d), () => { escolha.data = iso(d); escolha.hora = ''; desenhar(); });
+    b.disabled = !livres(iso(d), agora, lista).length;
+    return b;
+  }));
+  const vagas = livres(data, agora, lista);
+  $('horas').replaceChildren(...vagas.map(h => botao([h], hora === h, () => { escolha.hora = h; $('aviso').textContent = ''; desenhar(); })));
+  if (!vagas.length) $('horas').textContent = 'Dia lotado. Escolha outro.';
+
+  const dia = lista.filter(a => a.data === data);
+  $('quando').textContent = data.split('-').reverse().join('/');
+  $('qtd').textContent = dia.length;
+  $('vagas').textContent = vagas.length;
+  $('caixa').textContent = 'R$ ' + dia.reduce((s, a) => s + (SERVICOS[a.servico]?.[1] || 0), 0);
+  $('agenda').replaceChildren(...HORAS.map(h => {
+    const a = dia.find(x => x.hora === h), li = el('li', null, a ? (a.id === novo ? 'novo' : '') : 'livre'), quem = el('div');
+    if (a) quem.append(el('strong', a.nome), el('small', `${SERVICOS[a.servico]?.[0]} · ${a.telefone}`));
+    else quem.textContent = vagas.includes(h) ? 'Livre' : 'Encerrado';
+    li.append(el('time', h), quem);
+    if (a) {
+      const c = el('button', 'Cancelar'); c.type = 'button';
+      c.onclick = () => { lista = lista.filter(x => x.id !== a.id); gravar(); desenhar(); };
+      li.append(c);
+    }
+    return li;
+  }));
+}
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const r = marcar(lista, {...escolha, ...Object.fromEntries(new FormData(e.target))}, new Date());
+  if (r.erro) return $('aviso').textContent = r.erro;
+  lista = r.lista; novo = lista.at(-1).id; gravar();
+  $('aviso').textContent = `Marcado: ${escolha.data.split('-').reverse().join('/')} às ${escolha.hora}.`;
+  escolha.hora = ''; e.target.reset(); desenhar(); novo = 0;
+};
+$('zerar').onclick = () => { lista = exemplo(); gravar(); $('aviso').textContent = ''; desenhar(); };
+addEventListener('storage', e => { if (e.key === CHAVE) { lista = ler(); desenhar(); } });
+lista = ler(); desenhar();
+</script>
+</body>
+</html>
