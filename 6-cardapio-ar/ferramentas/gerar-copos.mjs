@@ -13,7 +13,7 @@ const COPOS = {
   vinho: {
     vidro: [[0, 0], [.036, 0], [.036, .002], [.006, .006], [.004, .012], [.004, .095], [.014, .104], [.035, .12],
       [.045, .145], [.043, .175], [.034, .22]],
-    liquido: {cor: '#4a0b16', contorno: [[0, .105], [.013, .106], [.033, .121], [.0428, .145], [.042, .157], [0, .157]]}
+    liquido: {cor: '#2a0309', contorno: [[0, .105], [.013, .106], [.033, .121], [.0428, .145], [.042, .157], [0, .157]]}
   }
 };
 const linear = hex => [1, 3, 5].map(i => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2);
@@ -38,9 +38,9 @@ function girar(contorno) {
 
 function montar({vidro, liquido}) {
   const json = {asset: {version: '2.0'}, scene: 0, scenes: [{nodes: [0]}], nodes: [{mesh: 0}], meshes: [{primitives: []}],
-    materials: [
-      {name: 'liquido', pbrMetallicRoughness: {baseColorFactor: [...linear(liquido.cor), 1], metallicFactor: 0, roughnessFactor: .25}, doubleSided: true},
-      {name: 'vidro', pbrMetallicRoughness: {baseColorFactor: [.85, .9, .92, .25], metallicFactor: 0, roughnessFactor: .05}, alphaMode: 'BLEND', doubleSided: true}
+    extensionsUsed: ['KHR_materials_specular'], materials: [
+      {name: 'liquido', pbrMetallicRoughness: {baseColorFactor: [...linear(liquido.cor), 1], metallicFactor: 0, roughnessFactor: .6}, doubleSided: true, extensions: {KHR_materials_specular: {specularFactor: .15}}},
+      {name: 'vidro', pbrMetallicRoughness: {baseColorFactor: [.75, .82, .85, .1], metallicFactor: 0, roughnessFactor: .05}, alphaMode: 'BLEND', doubleSided: true}
     ], accessors: [], bufferViews: []};
   const pedacos = [];
   let posicao = 0;
