@@ -3,8 +3,6 @@
 const $ = id => document.getElementById(id);
 const el = (tag, texto, classe) => { const e = document.createElement(tag); if (texto) e.textContent = texto; if (classe) e.className = classe; return e; };
 const arquivo = p => `modelos/${p.id}.glb`, capa = p => `modelos/${p.id}.webp`;
-// A ordem da mesa na abertura: primeiro o que mais vende a casa.
-const DESTAQUE = ['ancho', 'picanha', 'costela', 'burger', 'frango', 'jarra', 'suco'];
 const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // O 3D
@@ -46,67 +44,48 @@ $('ver').onclick = () => mv.activateAR();
 mv.addEventListener('error', e => { if (e.detail && e.detail.type === 'loadfailure') erro(); });
 $('janela').addEventListener('click', e => { if (e.target === $('janela')) $('janela').close(); });
 
-const botaoVer = p => { const b = el('button', 'Ver na sua mesa', 'botao'); b.type = 'button'; b.onclick = () => abrir(p); return b; };
-const imagem = p => { const i = el('img'); i.src = capa(p); i.alt = ''; i.width = 700; i.height = 900; return i; };
 
 // O cardápio
-const itens = {}, id = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\W+/g, '-');
+const id = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\W+/g, '-');
+const imagem = p => { const i = el('img'); i.src = capa(p); i.alt = ''; i.loading = 'lazy'; if (p.secao === 'Bebidas') i.className = 'copo'; return i; };
+const botaoVer = p => { const b = el('button', 'Ver na sua mesa ↗', 'botao'); b.type = 'button'; b.onclick = () => abrir(p); return b; };
+// Os cartões grandes que levam a cada parte: título, nome do botão e o prato da foto.
+const PORTAS = {'Da brasa': ['À brasa', 'Ver as carnes', 'ancho'], 'Lanches': ['No pão', 'Ver os lanches', 'burger'], 'Bebidas': ['Na jarra', 'Ver as bebidas', 'jarra']};
+for (const [secao, [titulo, rotulo, prato]] of Object.entries(PORTAS)) {
+  const porta = el('a', '', 'porta'), texto = el('div');
+  porta.href = '#' + id(secao);
+  texto.append(el('h2', titulo), el('span', rotulo + ' ↗', 'botao'));
+  porta.append(imagem(ITENS.find(p => p.id === prato)), texto); $('portas').append(porta);
+}
+for (const nome of ['picanha', 'ancho', 'burger', 'costela']) {
+  const p = ITENS.find(x => x.id === nome), cartao = el('button', '', 'querido'); cartao.type = 'button'; cartao.onclick = () => abrir(p);
+  cartao.append(imagem(p), el('span', p.nome)); $('queridos').append(cartao);
+}
 let caixa;
 for (const p of ITENS) {
   if (!caixa || caixa.id !== id(p.secao)) {
-    caixa = el('section'); caixa.id = id(p.secao); caixa.append(el('h2', p.secao)); $('cardapio').append(caixa);
-    const a = el('a', p.secao); a.href = '#' + caixa.id; $('secoes').append(a);
+    caixa = el('section', '', 'bloco'); caixa.id = id(p.secao); caixa.append(el('p', 'Cardápio', 'olho'), el('h2', p.secao)); $('cardapio').append(caixa);
   }
-  const item = itens[p.id] = el('article');
-  item.append(el('h3', p.nome), el('span', 'R$ ' + p.preco, 'preco'), el('p', p.descricao));
+  const item = el('article'), foto = el('button', '', 'foto'), linha = el('div', '', 'linha');
+  foto.type = 'button'; foto.tabIndex = -1; foto.setAttribute('aria-hidden', 'true'); foto.onclick = () => abrir(p); foto.append(imagem(p));
+  linha.append(el('h3', p.nome), el('span', 'R$ ' + p.preco, 'preco'));
+  item.append(foto, linha, el('p', p.descricao));
   if (p.harmonizacao) item.append(el('p', 'Harmoniza com ' + p.harmonizacao, 'harmonia'));
-  caixa.append(item);
+  item.append(botaoVer(p)); caixa.append(item);
   if (p.credito) {
-    const linha = el('p', `${p.nome}: modelo de ${p.credito.autor}, ${p.credito.licenca}. `), a = el('a', 'Original');
-    a.href = p.credito.link; linha.append(a); $('creditos').append(linha);
+    const credito = el('p', `${p.nome}: modelo de ${p.credito.autor}, ${p.credito.licenca}. `), a = el('a', 'Original');
+    a.href = p.credito.link; credito.append(a); $('creditos').append(credito);
   }
 }
 
-// O botão só aparece quando o arquivo 3D do prato existe. A capa (.webp) é opcional.
-const existe = url => fetch(url, {method: 'HEAD'}).then(r => r.ok, () => false);
-Promise.all(ITENS.map(async p => { const tem = await existe(arquivo(p)); return {p, tem, foto: tem && await existe(capa(p))}; })).then(lista => {
-  for (const {p, tem, foto} of lista) {
-    if (!tem) continue;
-    const item = itens[p.id];
-    item.append(botaoVer(p));
-    if (!foto) continue;
-    const mini = el('button', '', 'capa'); mini.type = 'button'; mini.tabIndex = -1; mini.setAttribute('aria-hidden', 'true');
-    mini.onclick = () => abrir(p); mini.append(imagem(p)); item.classList.add('em3d'); item.append(mini);
-  }
-  const mesa = lista.filter(x => x.tem && x.foto).map(x => x.p).sort((a, b) => DESTAQUE.indexOf(a.id) - DESTAQUE.indexOf(b.id));
-  for (const p of mesa) {
-    const lugar = el('div', '', 'lugar'), linha = el('div', '', 'linha'), foto = imagem(p);
-    foto.onclick = () => abrir(p);
-    linha.append(el('h2', p.nome), el('span', 'R$ ' + p.preco, 'preco'));
-    lugar.append(foto, linha, botaoVer(p)); $('toalha').append(lugar);
-    $('marcas').append(el('i'));
-  }
-  $('marcas').hidden = mesa.length < 2;
-  document.querySelector('.nota').hidden = !mesa.length;
-  const marcar = () => [...$('marcas').children].forEach((m, i) => m.classList.toggle('aqui', i === Math.round($('toalha').scrollLeft / $('toalha').clientWidth)));
-  $('toalha').addEventListener('scroll', marcar, {passive: true}); marcar();
-});
-
-// Marca onde a pessoa está, no topo e na barra de baixo
-const largo = matchMedia('(min-width:900px)');
+// Marca na barra onde a pessoa está
 function situar() {
-  const linha = innerHeight * .4, passou = e => e.getBoundingClientRect().top <= linha;
+  const passou = s => $(s).getBoundingClientRect().top <= innerHeight * .5;
   const fim = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
-  const reserva = passou($('reserva')) || fim, noCardapio = passou($('cardapio'));
-  const atual = [...$('cardapio').children].filter(passou).pop();
-  for (const a of $('secoes').children) a.classList.toggle('aqui', !reserva && !!atual && a.hash === '#' + atual.id);
-  const onde = reserva ? '#reserva' : noCardapio && !largo.matches ? '#cardapio' : '#mesa';
-  for (const a of document.querySelectorAll('.barra a')) {
-    a.classList.toggle('aqui', a.hash === onde);
-    if (a.hash === onde) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
-  }
+  const onde = fim || passou('chegar') ? '#chegar' : passou('reserva') ? '#reserva' : '#portas';
+  for (const a of document.querySelectorAll('.pilula a')) a.classList.toggle('aqui', a.hash === onde);
 }
-addEventListener('scroll', situar, {passive: true}); addEventListener('resize', situar); situar();
+addEventListener('scroll', situar, {passive: true}); situar();
 
 // A reserva
 const opcoes = (alvo, nome, valores, marcado) => valores.forEach(v => {

@@ -3,45 +3,52 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Casa Norte: carnes na brasa (demonstração)</title>
-<meta name="theme-color" content="#2b0d0f">
-<link rel="preload" href="fontes/caslon.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#0f0b09">
+<link rel="preload" href="fontes/playfair-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"></script>
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-<div class="casa">
-  <header id="mesa">
-    <div class="marca"><h1>Casa Norte</h1><p>Carnes na brasa</p></div>
-    <p class="lema">Veja na sua mesa antes de pedir.</p>
-    <div id="toalha" tabindex="0" role="group" aria-label="Itens em 3D"></div>
-    <div id="marcas" aria-hidden="true"></div>
-    <p class="nota">Imagem ilustrativa, gerada do modelo 3D</p>
+<main>
+  <header id="topo">
+    <p class="olho">Carnes na brasa</p>
+    <h1>Casa <em>Norte.</em></h1>
+    <p class="lema">Veja o prato na sua mesa antes de pedir.</p>
   </header>
-  <main>
-    <div class="secoes"><nav id="secoes" aria-label="Seções do cardápio"></nav><a class="reservar" href="#reserva">Reservar</a></div>
-    <div id="cardapio"></div>
-    <section id="reserva">
-      <h2>Reservar uma mesa</h2>
-      <form id="form" novalidate>
-        <label class="campo">Nome<input name="nome" maxlength="60" autocomplete="name"></label>
-        <label class="campo">Data<input name="data" type="date"></label>
-        <fieldset><legend>Pessoas</legend><div id="pessoas" class="opcoes"></div></fieldset>
-        <fieldset><legend>Horário</legend><div id="horas" class="opcoes"></div></fieldset>
-        <p id="falta" role="status"></p>
-        <button class="botao">Reservar pelo WhatsApp</button>
-      </form>
-    </section>
-    <footer>
-      <p>Demonstração. A Casa Norte é um restaurante fictício. Imagem ilustrativa: os modelos 3D não são fotos dos pratos.</p>
-      <div id="creditos"></div>
-    </footer>
-  </main>
-</div>
-<div class="barra"><nav aria-label="Principal">
-  <a href="#mesa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18M6 10v9M18 10v9M9 10V5h6v5"/></svg>Mesa</a>
-  <a href="#cardapio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v7a2.5 2.5 0 0 0 5 0V3M9.500 12.500V21M17 21V3c-2.500 2-3 6-3 10h3"/></svg>Cardápio</a>
-  <a href="#reserva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.500h16M8 3.500V8M16 3.500V8"/></svg>Reservar</a>
-</nav></div>
+  <div id="portas" class="portas"></div>
+  <section class="bloco">
+    <p class="olho">Conheça</p>
+    <h2 class="caixa">Os queridinhos<br>da <em>casa</em></h2>
+    <p class="apoio">Toque em um prato e coloque na sua mesa.</p>
+    <div id="queridos" class="trilho" tabindex="0" role="group" aria-label="Pratos em destaque"></div>
+  </section>
+  <div id="cardapio"></div>
+  <section id="reserva" class="bloco">
+    <p class="olho">Reservas</p>
+    <h2>Prepare-se<br>para aproveitar.</h2>
+    <p class="apoio">Garanta a sua mesa antes de sair de casa.</p>
+    <form id="form" novalidate>
+      <label class="campo">Nome<input name="nome" maxlength="60" autocomplete="name"></label>
+      <label class="campo">Data<input name="data" type="date"></label>
+      <fieldset><legend>Pessoas</legend><div id="pessoas" class="opcoes"></div></fieldset>
+      <fieldset><legend>Horário</legend><div id="horas" class="opcoes"></div></fieldset>
+      <p id="falta" role="status"></p>
+      <button class="botao ouro">Reservar pelo WhatsApp ↗</button>
+    </form>
+  </section>
+  <section id="chegar" class="bloco">
+    <p class="olho">Nos encontramos aqui</p>
+    <h2>Vem pra <em>Casa Norte.</em></h2>
+    <hr>
+    <p class="olho">Onde</p><h3>Casa Norte</h3><p>Rua de exemplo, 100 (endereço fictício)</p>
+    <p class="olho">Quando</p><h3>Todos os dias</h3><p>Das 12h à 1h</p>
+  </section>
+  <footer>
+    <p>Demonstração. A Casa Norte é um restaurante fictício. Imagem ilustrativa: os modelos 3D não são fotos dos pratos.</p>
+    <div id="creditos"></div>
+  </footer>
+</main>
+<nav class="pilula" aria-label="Principal"><a href="#portas">Cardápios</a><a href="#reserva">Reservar</a><a href="#chegar">Como chegar</a></nav>
 <dialog id="janela" aria-labelledby="titulo">
   <form method="dialog"><button class="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
   <model-viewer id="mv" ar ar-scale="fixed" ar-modes="webxr scene-viewer quick-look" camera-controls touch-action="pan-y" auto-rotate camera-orbit="20deg 78deg 105%" field-of-view="26deg" shadow-intensity="1" shadow-softness=".7" environment-image="neutral" interaction-prompt="none">
