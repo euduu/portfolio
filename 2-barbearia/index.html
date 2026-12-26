@@ -2,70 +2,145 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Barbearia Dois Pentes (demonstração)</title>
+<title>Barbearia Dois Pentes, desde o primeiro corte (demonstração)</title>
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Jost:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--verde:#17372c;--giz:#f3f5f1;--latao:#c9a24b;--vermelho:#b3332b;--tinta:#14211c;
-  --titulo:Bahnschrift,"Roboto Condensed","Arial Narrow",sans-serif}
+:root{--petroleo:#0f2e2b;--noite:#0a201e;--latao:#d8ab4e;--leite:#f4efe4;--vinho:#9e2b2f;--azul:#274d7a;--t:Limelight,"Bahnschrift",serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;font:17px/1.6 "Segoe UI",system-ui,sans-serif;background:var(--giz);color:var(--tinta);
-  border-left:14px solid transparent;border-image:repeating-linear-gradient(135deg,var(--vermelho) 0 14px,#fff 14px 28px,#24508f 28px 42px,#fff 42px 56px) 0 0 0 14}
-h1,h2{font-family:var(--titulo);line-height:1.05;margin:0 0 16px;text-wrap:balance}
-h1{font-size:clamp(48px,9vw,112px);font-weight:700}
-h2{font-size:34px}
-section,header,footer{padding:56px max(24px,calc((100% - 960px)/2))}
-header{background:var(--verde);color:var(--giz);min-height:78vh;display:flex;flex-direction:column;justify-content:center}
-header p{max-width:34ch;font-size:20px;margin:0 0 28px}
-.botao{display:inline-block;background:var(--latao);color:var(--tinta);font-weight:700;padding:14px 26px;border-radius:4px;text-decoration:none;align-self:flex-start}
-.botao:hover{filter:brightness(1.08)}
-:focus-visible{outline:3px solid var(--vermelho);outline-offset:3px}
-ul{list-style:none;margin:0;padding:0}
-.precos li{display:flex;align-items:baseline;gap:10px;font-size:21px;padding:10px 0}
-.precos li i{flex:1;border-bottom:2px dotted #9aa89f}
-.precos b{font-family:var(--titulo);font-size:26px}
-.duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:40px}
-.horas li{display:flex;justify-content:space-between;border-bottom:1px solid #cfd8d2;padding:8px 0}
-.faixa{background:var(--verde);color:var(--giz)}
-footer{font-size:14px;color:#4d5c55}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;font:18px/1.6 Jost,"Segoe UI",sans-serif;background:var(--noite);color:var(--leite);overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:3px solid #7fd1ff;outline-offset:3px}
+section,footer{padding:80px max(22px,calc((100% - 1040px)/2))}
+h1,h2,h3{font-weight:400;font-family:var(--t);line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(34px,5vw,56px);color:var(--latao);margin-bottom:28px;text-align:center}
+.hero{min-height:100svh;display:grid;grid-template-columns:1fr auto;gap:40px;align-items:center;padding-top:50px;padding-bottom:50px;
+  background:radial-gradient(70% 60% at 75% 45%,#1d5049,#0000 70%),repeating-linear-gradient(90deg,#ffffff06 0 2px,#0000 2px 46px)}
+h1{font-size:clamp(54px,10vw,128px);color:var(--leite);text-shadow:0 0 30px #d8ab4e55}
+h1 span{display:block;color:var(--latao)}
+.hero p{max-width:32ch;font-size:21px}
+.estado{display:inline-flex;gap:10px;align-items:center;border:1px solid #ffffff33;border-radius:40px;padding:6px 18px;margin-bottom:22px;font-weight:500}
+.estado i{width:11px;height:11px;border-radius:50%;background:#e0564f;box-shadow:0 0 12px #e0564f}
+.estado.aberto i{background:#4ddb83;box-shadow:0 0 12px #4ddb83}
+.botoes{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.botao{display:inline-block;padding:15px 30px;border-radius:4px;text-decoration:none;font-weight:700;background:var(--latao);color:var(--noite);border:1px solid var(--latao);transition:transform .15s,box-shadow .2s}
+.botao:hover{transform:translateY(-2px);box-shadow:0 12px 28px #0007}
+.botao.vazio{background:none;color:var(--latao)}
+/* poste de barbeiro girando */
+.poste{width:clamp(90px,14vw,150px);display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 30px 40px #000a)}
+.poste b{display:block;background:linear-gradient(90deg,#8a6420,#ffe2a0 35%,#b88a34 70%,#6d4d17)}
+.poste .bola{width:58%;aspect-ratio:1;border-radius:50%}
+.poste .tampa{width:100%;height:26px;border-radius:6px}
+.poste .vidro{width:82%;height:clamp(240px,52vh,440px);position:relative;overflow:hidden;background:var(--leite)}
+.poste .vidro::before{content:"";position:absolute;inset:-200px 0 0;background:repeating-linear-gradient(-35deg,var(--vinho) 0 30px,var(--leite) 30px 55px,var(--azul) 55px 85px,var(--leite) 85px 110px);
+  animation:girar 3s linear infinite}
+.poste .vidro::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000a,#0000 25%,#fff8 38%,#0000 55%,#000b)}
+@keyframes girar{to{transform:translateY(191.7px)}}
+.tabela{background:var(--leite);color:var(--petroleo)}
+.tabela h2{color:var(--vinho)}
+.servicos{list-style:none;margin:0 auto;padding:0;max-width:720px}
+.servicos label{display:grid;grid-template-columns:auto auto 1fr auto;gap:14px;align-items:baseline;padding:16px 8px;cursor:pointer;font-size:21px;border-bottom:1px solid #0f2e2b22}
+.servicos label:has(:checked){background:#d8ab4e33}
+.servicos input{width:19px;height:19px;accent-color:var(--vinho)}
+.servicos small{opacity:.65;font-size:15px}
+.servicos b{font:400 30px var(--t)}
+.resumo{max-width:720px;margin:22px auto 0;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.resumo strong{font:400 34px var(--t)}
+.casa{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:50px}
+.casa h2{text-align:left;font-size:38px}
+.horas{list-style:none;padding:0;margin:0}
+.horas li{display:flex;justify-content:space-between;padding:12px 10px;border-bottom:1px solid #ffffff22}
+.horas li.hoje{background:var(--latao);color:var(--noite);font-weight:700}
+.mapa{width:100%;border-radius:10px;border:1px solid #ffffff22;display:block}
+.fim{text-align:center;background:var(--vinho)}
+.fim h2{color:var(--leite)}
+footer{padding-top:30px;padding-bottom:30px;font-size:14px;opacity:.65;text-align:center}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr) 42px;gap:12px}.poste{width:42px}.poste .vidro{height:300px}.poste .tampa{height:16px}h1{font-size:clamp(38px,12vw,56px)}.hero p{font-size:18px}
+  .servicos label{grid-template-columns:auto 1fr auto;font-size:19px}.servicos small{display:none}section{padding-top:56px;padding-bottom:56px}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<header>
-  <h1>Barbearia<br>Dois Pentes</h1>
-  <p>Corte e barba com hora marcada, sem fila no sábado. Rua das Acácias, 120, Centro.</p>
-  <a class="botao" href="#precos">Ver preços</a>
-</header>
-<main>
-<section id="precos">
-  <h2>Preços</h2>
-  <ul class="precos">
-    <li>Corte <i></i> <b>R$ 40</b></li>
-    <li>Barba com toalha quente <i></i> <b>R$ 30</b></li>
-    <li>Corte e barba <i></i> <b>R$ 60</b></li>
-    <li>Corte infantil <i></i> <b>R$ 35</b></li>
-  </ul>
+<section class="hero">
+  <div>
+    <div class="estado" id="estado"><i></i><span></span></div>
+    <h1>Dois Pentes<span>barbearia</span></h1>
+    <p>Corte e barba com hora marcada, toalha quente e café passado na hora.</p>
+    <div class="botoes">
+      <a class="botao" href="#precos">Escolher serviço</a>
+      <a class="botao vazio" href="#onde">Onde fica</a>
+    </div>
+  </div>
+  <div class="poste" aria-hidden="true"><b class="bola"></b><b class="tampa"></b><div class="vidro"></div><b class="tampa"></b><b class="bola"></b></div>
 </section>
-<section class="duas">
+
+<section class="tabela" id="precos">
+  <h2>Monte seu atendimento</h2>
+  <ul class="servicos" id="servicos"></ul>
+  <div class="resumo">
+    <div><strong id="total">R$ 0</strong> <span id="tempo"></span></div>
+    <a class="botao" id="marcar" href="../3-agendamento/index.html">Marcar horário</a>
+  </div>
+</section>
+
+<section class="casa" id="onde">
   <div>
     <h2>Horários</h2>
-    <ul class="horas">
-      <li><span>Segunda a sexta</span><span>9h às 19h</span></li>
-      <li><span>Sábado</span><span>9h às 19h</span></li>
-      <li><span>Domingo</span><span>Fechado</span></li>
-    </ul>
+    <ul class="horas" id="horas"></ul>
   </div>
   <div>
     <h2>Onde fica</h2>
-    <p>Rua das Acácias, 120, Centro.<br>Em frente à praça, com vaga para estacionar.</p>
+    <svg class="mapa" viewBox="0 0 400 260" role="img" aria-label="Mapa ilustrado: a barbearia fica em frente à praça, na Rua das Acácias">
+      <rect width="400" height="260" fill="#14403a"/>
+      <g stroke="#0a201e" stroke-width="22"><path d="M-10 70H410M-10 200H410M90-10V270M300-10V270"/></g>
+      <rect x="112" y="92" width="166" height="86" rx="12" fill="#2f6b45"/>
+      <g fill="#4c9a63"><circle cx="140" cy="118" r="17"/><circle cx="168" cy="152" r="13"/><circle cx="246" cy="120" r="21"/><circle cx="222" cy="154" r="11"/></g>
+      <circle cx="197" cy="133" r="13" fill="#274d7a" stroke="#f4efe4" stroke-width="3"/>
+      <rect x="176" y="24" width="46" height="32" rx="4" fill="#d8ab4e"/>
+      <path d="M199 66l-13-20h26z" fill="#9e2b2f"/>
+      <text x="199" y="18" fill="#f4efe4" font-size="13" text-anchor="middle">Dois Pentes</text>
+      <text x="14" y="75" fill="#d9d2c3" font-size="11">Rua das Acácias</text>
+    </svg>
+    <p>Rua das Acácias, 120, Centro. Em frente à praça.</p>
   </div>
 </section>
-<section class="faixa">
-  <h2>Marque seu horário</h2>
-  <p>Diga o dia e o serviço que a gente confirma na hora.</p>
+
+<section class="fim">
+  <h2>Seu próximo corte, sem fila</h2>
   <a class="botao" href="https://wa.me/?text=Ol%C3%A1!%20Quero%20marcar%20um%20hor%C3%A1rio%20na%20barbearia." target="_blank" rel="noopener">Chamar no WhatsApp</a>
 </section>
-</main>
-<footer>Projeto de demonstração. A barbearia, o endereço e os preços são fictícios.</footer>
+<footer>Projeto de demonstração. A barbearia, o endereço, os preços e o mapa são fictícios.</footer>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, texto) => { const e = document.createElement(tag); if (texto != null) e.textContent = texto; return e; };
+const SERVICOS = [['corte', 'Corte', 'tesoura ou máquina', 40, 40], ['barba', 'Barba', 'com toalha quente', 30, 30], ['infantil', 'Corte infantil', 'até 10 anos', 35, 30], ['sobrancelha', 'Sobrancelha', 'na navalha', 15, 10]];
+for (const [id, nome, detalhe, preco, min] of SERVICOS) {
+  const li = el('li'), label = el('label'), c = el('input');
+  c.type = 'checkbox'; c.value = id; c.dataset.preco = preco; c.dataset.min = min; c.checked = id === 'corte';
+  label.append(c, el('span', nome), el('small', detalhe), el('b', 'R$ ' + preco));
+  li.append(label); $('servicos').append(li);
+}
+function somar() {
+  const m = [...document.querySelectorAll('#servicos input:checked')], v = m.map(x => x.value);
+  let total = m.reduce((s, x) => s + Number(x.dataset.preco), 0), extra = '';
+  if (v.includes('corte') && v.includes('barba')) { total -= 10; extra = ', com R$ 10 de desconto no combo'; }
+  $('total').textContent = 'R$ ' + total;
+  $('tempo').textContent = m.length ? `cerca de ${m.reduce((s, x) => s + Number(x.dataset.min), 0)} min${extra}` : 'escolha um serviço';
+  const s = v.includes('corte') && v.includes('barba') ? 'combo' : v.find(x => x !== 'sobrancelha') || 'corte';
+  $('marcar').href = '../3-agendamento/index.html?servico=' + s;
+}
+$('servicos').onchange = somar; somar();
+
+// aberto de segunda a sábado, das 9h às 19h
+const agora = new Date(), dia = agora.getDay(), h = agora.getHours();
+const aberto = dia !== 0 && h >= 9 && h < 19;
+$('estado').classList.toggle('aberto', aberto);
+$('estado').lastElementChild.textContent = aberto ? 'Aberto agora, até as 19h'
+  : dia !== 0 && h < 9 ? 'Fechado, abre hoje às 9h' : dia === 6 || dia === 0 ? 'Fechado, abre segunda às 9h' : 'Fechado, abre amanhã às 9h';
+['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'].forEach((nome, i) => {
+  const li = el('li'); if (i === dia) li.className = 'hoje';
+  li.append(el('span', nome), el('span', i ? '9h às 19h' : 'Fechado')); $('horas').append(li);
+});
+</script>
 </body>
 </html>
