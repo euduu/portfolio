@@ -2,7 +2,7 @@
 (() => {
 const $ = id => document.getElementById(id);
 const el = (tag, texto, classe) => { const e = document.createElement(tag); if (texto) e.textContent = texto; if (classe) e.className = classe; return e; };
-const arquivo = p => `modelos/${p.id}.glb`, capa = p => p.foto || `modelos/${p.id}.webp`;
+const arquivo = p => `modelos/${p.id}.glb?v=3`, capa = p => p.foto || `modelos/${p.id}.webp`;
 const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // O aparelho: a página já abre na versão certa
@@ -41,7 +41,7 @@ function abrir(p) {
   // Depois de uma falha, um endereço diferente obriga a baixar de novo.
   if (falhou) tentativa++;
   falhou = false; aberto = p.id;
-  mv.setAttribute('src', arquivo(p) + (tentativa ? '?t=' + tentativa : ''));
+  mv.setAttribute('src', arquivo(p) + (tentativa ? '&t=' + tentativa : ''));
   // O visualizador vem da internet. Se ele não chegou, diz isso em vez de esperar para sempre.
   setTimeout(() => { if (!customElements.get('model-viewer')) erro(); }, 8000);
 }
