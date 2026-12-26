@@ -1,15 +1,20 @@
+// AS CONTAS E REGRAS DO PEDIDO.
 // Regras do pedido. Preços em centavos.
 (() => {
+  // Taxa de entrega (600 centavos = R$ 6,00).
   const TAXA = 600;
+  // Mostra em reais, soma o preço de cada item e o total.
   const reais = c => 'R$ ' + (c / 100).toFixed(2).replace('.', ',');
   const unitario = i => i.base + i.extras.reduce((s, e) => s + e[1], 0);
   const chave = i => [i.id, i.ponto || '', ...i.extras.map(e => e[0]).sort()].join('|');
   const subtotal = c => c.reduce((s, i) => s + unitario(i) * i.qtd, 0);
   const total = (c, modo) => subtotal(c) + (modo === 'entrega' && c.length ? TAXA : 0);
+  // Adicionar um item (se já tem um igual, só aumenta a quantidade) e mudar quantidade.
   const adicionar = (c, item) => c.some(i => chave(i) === chave(item))
     ? c.map(i => chave(i) === chave(item) ? {...i, qtd: i.qtd + 1} : i)
     : [...c, {...item, qtd: 1}];
   const mudar = (c, indice, passo) => c.map((i, n) => n === indice ? {...i, qtd: i.qtd + passo} : i).filter(i => i.qtd > 0);
+  // O que ainda falta preencher antes de enviar.
   function falta(p) {
     if (!p.carrinho.length) return 'Escolha pelo menos um item.';
     if (!p.nome.trim()) return 'Escreva seu nome.';
@@ -19,6 +24,7 @@
     if (p.pagamento === 'Dinheiro' && p.troco.trim() && !/^\d+([.,]\d{1,2})?$/.test(p.troco.trim())) return 'Escreva o troco só com números.';
     return '';
   }
+  // Coloca o traço no CEP.
   const mascaraCEP = texto => texto.replace(/\D/g, '').slice(0, 8).replace(/^(\d{5})(\d)/, '$1-$2');
   // Resposta do ViaCEP -> "Rua, Bairro, Cidade - UF"; null quando o CEP não existe.
   const rua = d => d.erro ? null : [d.logradouro, d.bairro, `${d.localidade} - ${d.uf}`].filter(Boolean).join(', ');
@@ -38,6 +44,7 @@
     const via = p.endereco.trim(), cidade = p.cidade && !via.includes(p.cidade) ? p.cidade : '';
     return [via, cidade, `nº ${p.numero.trim()}`, (p.complemento || '').trim(), p.cep ? `CEP ${p.cep}` : ''].filter(Boolean).join(', ');
   }
+  // Escreve o texto do pedido que vai para o WhatsApp.
   function mensagem(p) {
     if (falta(p)) return '';
     const linhas = p.carrinho.flatMap(i => [
@@ -55,6 +62,7 @@
     const miolo = carnes.flatMap((c, i) => i < queijos.length ? [c, 'queijo'] : [c]);
     return ['paoBaixo', ...miolo, ...queijos.slice(carnes.length), ...['bacon', 'ovo', 'cebola', 'tomate', 'alface'].flatMap(de)];
   }
+  // Deixa estas regras disponíveis para a página e para os testes.
   const L = {TAXA, reais, unitario, subtotal, total, adicionar, mudar, falta, mensagem, montar, mascaraCEP, rua, limparRua, urlBusca};
   if (typeof module !== 'undefined') module.exports = L; else window.Pedido = L;
 })();

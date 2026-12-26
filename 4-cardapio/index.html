@@ -4,7 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lanches da Praça: peça pelo WhatsApp (demonstração)</title>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<!-- CARDÁPIO DA LANCHONETE. Primeiro o visual, depois o conteúdo, e no fim o comportamento. -->
 <style>
+/* Cores e letras. */
 :root{--tomate:#d9301f;--mostarda:#ffc21c;--molho:#2b120c;--papel:#fff8ec;--alface:#4e9a2f;--linha:#ecdcc0;
   --t:"Lilita One","Arial Rounded MT Bold",sans-serif}
 *{box-sizing:border-box}
@@ -14,6 +16,7 @@ body{margin:0;font:16px/1.5 Nunito,"Segoe UI",sans-serif;background:var(--papel)
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid #2356d8;outline-offset:2px}
+/* O topo vermelho e o menu de categorias. */
 header{background:var(--tomate) repeating-conic-gradient(from 0deg at 82% 120%,#0000 0 9deg,#ffffff14 9deg 18deg);color:#fff;
   padding:36px max(20px,calc((100% - 1080px)/2)) 56px;position:relative}
 header::after{content:"";position:absolute;left:0;right:0;bottom:-13px;height:26px;background:radial-gradient(circle 13px,var(--tomate) 98%,#0000) 0 0/32px 26px repeat-x}
@@ -27,6 +30,7 @@ nav a{white-space:nowrap;text-decoration:none;color:inherit;font-weight:800;padd
 nav a:hover{background:var(--mostarda)}
 main{max-width:1120px;margin:0 auto;padding:0 20px 120px;display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:32px;align-items:start}
 h2{font:400 34px var(--t);margin:30px 0 12px}
+/* Os cartões dos pratos. */
 .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
 .prato{background:#fff;border:2px solid var(--molho);border-radius:18px;box-shadow:5px 5px 0 var(--molho);display:flex;flex-direction:column;overflow:hidden;
   transition:transform .15s,box-shadow .15s}
@@ -41,6 +45,7 @@ h2{font:400 34px var(--t);margin:30px 0 12px}
 .prato footer{flex-wrap:wrap;gap:8px}
 .botao{background:var(--tomate);color:#fff;border:2px solid var(--molho);border-radius:30px;padding:8px 18px;font-weight:800}
 .botao:hover{filter:brightness(1.1)}
+/* O quadro "Seu pedido". */
 aside{position:sticky;top:76px;margin-top:26px;background:#fff;border:2px solid var(--molho);border-radius:6px 6px 0 0;padding:18px;
   max-height:calc(100vh - 92px);overflow:auto}
 aside h2{margin:0 0 6px}
@@ -50,6 +55,7 @@ aside h2{margin:0 0 6px}
 .linha small{grid-column:1;opacity:.7}
 .qtd{display:flex;gap:6px;align-items:center;justify-self:end;font-weight:800}
 .qtd button,.fechar{width:30px;height:30px;border-radius:50%;border:2px solid var(--molho);background:#fff;font-weight:800;line-height:1;padding:0}
+/* Entrega ou retirada, campos de endereço e a busca de CEP. */
 .opcoes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 .opcoes label{border:2px solid var(--molho);border-radius:12px;padding:8px;text-align:center;font-weight:800;cursor:pointer}
 .opcoes input{position:absolute;opacity:0}
@@ -73,6 +79,7 @@ aside h2{margin:0 0 6px}
 #enviar{width:100%;background:var(--alface);font-size:18px;padding:12px}
 #falta{display:block;text-align:center;margin-top:6px;min-height:1.4em;font-weight:600}
 #barra{display:none}
+/* A janela de montar o lanche. */
 dialog{border:3px solid var(--molho);border-radius:24px;padding:0;width:min(820px,calc(100vw - 20px));height:min(640px,calc(100dvh - 24px));
   overflow:hidden;background:var(--papel);color:var(--molho)}
 dialog::backdrop{background:#2b120ccc}
@@ -105,6 +112,7 @@ dialog::backdrop{background:#2b120ccc}
 .rodape .botao{width:100%;font-size:18px;padding:12px}
 .fechar{position:absolute;top:14px;right:14px;z-index:1}
 .aviso{text-align:center;font-size:14px;opacity:.7;padding:0 20px 90px}
+/* Ajustes para celular. */
 @media(max-width:860px){
   main{grid-template-columns:minmax(0,1fr)}
   aside{position:static;max-height:none}
@@ -117,6 +125,7 @@ dialog::backdrop{background:#2b120ccc}
 </style>
 </head>
 <body>
+<!-- Topo. -->
 <header>
   <h1>Lanches<br>da Praça</h1>
   <p>Feito na chapa, na hora. Monte do seu jeito.</p>
@@ -125,6 +134,7 @@ dialog::backdrop{background:#2b120ccc}
 <nav id="abas" aria-label="Categorias"></nav>
 <main>
   <div id="cardapio"></div>
+  <!-- O pedido: itens, entrega, endereço, pagamento e total. -->
   <aside id="pedido">
     <h2>Seu pedido</h2>
     <div id="carrinho" aria-live="polite"></div>
@@ -165,6 +175,7 @@ dialog::backdrop{background:#2b120ccc}
 </main>
 <p class="aviso">Projeto de demonstração. A lanchonete e os preços são fictícios.</p>
 <button id="barra" type="button"><span id="barraQtd"></span><span id="barraTotal"></span></button>
+<!-- Janela que abre ao tocar em "Montar": desenho do lanche de um lado, escolhas do outro. -->
 <dialog id="montar" aria-labelledby="tituloMontar">
   <div class="monta">
     <div class="palco" id="palco"></div>
@@ -181,6 +192,7 @@ dialog::backdrop{background:#2b120ccc}
 </dialog>
 <script src="logica.js?v=5"></script>
 <script>
+// Traz as contas do arquivo logica.js.
 const {reais, total, subtotal, adicionar, mudar, falta, mensagem, unitario, montar, mascaraCEP, rua, urlBusca, TAXA} = Pedido;
 const $ = id => document.getElementById(id);
 const el = (tag, texto, classe) => { const e = document.createElement(tag); if (texto != null) e.textContent = texto; if (classe) e.className = classe; return e; };
@@ -208,6 +220,7 @@ const CAMADAS = {
     [[66, 22, -30], [98, 13, 8], [132, 17, 28], [90, 31, 20], [121, 33, -18], [156, 30, 40]].map(([x, y, g]) => `<ellipse cx="${x}" cy="${y}" rx="5.5" ry="3" transform="rotate(${g} ${x} ${y})" fill="#fff3d6" stroke="#c97f26"/>`).join('')]
 };
 // novas: camadas que caem com animação; minimo: altura mínima do quadro, para o lanche não mudar de tamanho a cada ingrediente
+// Empilha as camadas e devolve o desenho pronto.
 function lanche(camadas, novas = [], minimo = 150) {
   let y = 258, corpo = '', atraso = 0;
   [...camadas, 'paoTopo'].forEach(nome => {
@@ -219,6 +232,7 @@ function lanche(camadas, novas = [], minimo = 150) {
   const alto = Math.max(minimo, 268 - (y - 12)), meio = (y - 12 + 268) / 2;
   return `<svg viewBox="0 ${meio - alto / 2} 200 ${alto}" role="img" aria-label="Desenho do lanche"><ellipse cx="100" cy="260" rx="94" ry="8" fill="#2b120c33"/>${corpo}</svg>`;
 }
+// Desenhos das porções e bebidas.
 const DESENHOS = {
   batata: '<g stroke="#2b120c" stroke-width="3" fill="#ffd45a"><path d="M62 74l-8-56 13-2 9 56zM82 70l-2-62h13l1 62zM104 70l6-60 13 2-7 60zM124 76l15-52 12 5-15 50z"/><path d="M50 62h100l-14 70H64z" fill="#d9301f"/></g><circle cx="100" cy="98" r="15" fill="#fff8ec"/>',
   aneis: '<g fill="none" stroke="#d98a24" stroke-width="17"><circle cx="72" cy="92" r="30"/><circle cx="128" cy="92" r="30"/><circle cx="100" cy="50" r="30"/></g>',
@@ -227,6 +241,7 @@ const DESENHOS = {
 };
 const desenho = p => p.camadas ? lanche(montar(p.camadas, [])) : `<svg viewBox="40 0 120 140" aria-hidden="true">${DESENHOS[p.id]}</svg>`;
 
+// O CARDÁPIO: nome, preço em centavos, descrição e camadas de cada item. Para mudar um preço, é aqui.
 const MENU = [
   ['Lanches', [
     {id: 'xsalada', nome: 'X-salada', base: 2200, texto: 'Carne de 150 g, queijo, alface e tomate', camadas: ['paoBaixo', 'carne', 'queijo', 'tomate', 'alface']},
@@ -240,11 +255,14 @@ const MENU = [
     {id: 'suco', nome: 'Suco natural', base: 850, texto: 'Laranja, 400 ml'},
     {id: 'refri', nome: 'Refrigerante', base: 600, texto: 'Lata gelada'}]]
 ];
+// Adicionais e preços.
 const EXTRAS = [['Carne extra', 800, 'carne'], ['Queijo extra', 300, 'queijo'], ['Bacon', 400, 'bacon'], ['Ovo', 250, 'ovo'], ['Cebola roxa', 150, 'cebola']];
 let carrinho = [], atual = null;
 
+// Coloca um item no pedido.
 function por(item) { carrinho = adicionar(carrinho, item); desenhar(); }
 
+// Abre a janela de montar o lanche.
 function abrir(p) {
   atual = p;
   $('form').reset();
@@ -270,6 +288,7 @@ function abrir(p) {
   $('montar').showModal();
   document.querySelector('.rolar').scrollTop = 0;
 }
+// Lê o que foi marcado na janela.
 function escolhido() {
   const nomes = new FormData($('form')).getAll('extra');
   return {id: atual.id, nome: atual.nome, base: atual.base, ponto: atual.id === 'veg' ? '' : new FormData($('form')).get('ponto'),
@@ -281,14 +300,17 @@ function montagem(nova) {
   $('palco').innerHTML = lanche(camadas, nova ? [nova] : camadas, 240);
   $('confirmar').textContent = 'Adicionar por ' + reais(unitario(item));
 }
+// Marcou um adicional: o desenho muda. Fechou com "Adicionar": entra no pedido.
 $('form').onchange = e => { if (e.target.name === 'extra') montagem(e.target.checked ? EXTRAS.find(x => x[0] === e.target.value)[2] : 'nada'); };
 document.querySelector('.fechar').onclick = () => $('montar').close();
 $('montar').onclose = () => { if ($('montar').returnValue === 'sim') por(escolhido()); $('montar').returnValue = ''; };
 
+// Junta o que está preenchido na tela.
 function pedido() {
   return {carrinho, nome: $('nome').value, cep: $('cep').value, endereco: $('endereco').value, numero: $('numero').value, complemento: $('complemento').value, cidade: soCidade, pagamento: $('pagamento').value, troco: $('troco').value,
     modo: document.querySelector('[name=modo]:checked').value};
 }
+// Atualiza a lista do pedido e os totais.
 function desenhar() {
   const p = pedido();
   $('carrinho').replaceChildren(...carrinho.map((i, n) => {
@@ -323,6 +345,7 @@ for (const uf of 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS
 function mostrarBusca(sim) { $('busca').hidden = !sim; $('naoSei').setAttribute('aria-expanded', String(sim)); }
 $('naoSei').onclick = () => { mostrarBusca($('busca').hidden); if (!$('busca').hidden) $('uf').focus(); };
 let pedidoBusca = 0;
+// Procura o CEP pelo endereço e mostra as opções.
 async function procurar() {
   const url = urlBusca($('uf').value, $('cidade').value, $('nomeRua').value), vez = ++pedidoBusca;
   $('achados').replaceChildren();
@@ -355,9 +378,11 @@ async function procurar() {
 }
 $('procurar').onclick = procurar;
 $('busca').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') procurar(); });
+// Consulta o serviço de CEP (espera no máximo 8 segundos).
 const viacep = async url => (await fetch(url, {signal: AbortSignal.timeout(8000)})).json();
 // consulta: CEP no campo. veioDaConsulta: o endereço veio de uma consulta. cepDoNumero: de qual CEP são o número e o complemento.
 let consulta = '', veioDaConsulta = false, cepDoNumero = '', soCidade = '';
+// Ao trocar de CEP, apaga o número e o endereço antigos.
 function outroCep(cep) {
   if (cepDoNumero && cepDoNumero !== cep) { $('numero').value = $('complemento').value = ''; cepDoNumero = ''; }
 }
@@ -372,6 +397,7 @@ function usarEndereco(cep, dados) {
   soCidade = rua(dados); $('endereco').value = ''; $('endereco').placeholder = 'Rua e bairro';
 }
 function avisoCep(texto, classe = '') { $('avisoCep').textContent = texto; $('avisoCep').className = classe; }
+// Ao digitar os 8 números do CEP, preenche o endereço sozinho.
 $('cep').addEventListener('input', async () => {
   $('cep').value = mascaraCEP($('cep').value);
   const cep = $('cep').value.replace('-', '');
@@ -394,6 +420,7 @@ $('cep').addEventListener('input', async () => {
     avisoCep('Não consegui consultar o CEP agora. Digite o endereço.', 'erro');
   }
 });
+// Enviar: confere o que falta e abre o WhatsApp com o pedido escrito.
 $('enviar').onclick = () => {
   const p = pedido();
   if (falta(p)) { $('falta').textContent = falta(p); return $('falta').scrollIntoView({block: 'nearest'}); }
@@ -401,6 +428,7 @@ $('enviar').onclick = () => {
 };
 $('barra').onclick = () => $('pedido').scrollIntoView();
 
+// Monta o cardápio na tela a partir da lista.
 for (const [grupo, itens] of MENU) {
   const a = el('a', grupo); a.href = '#' + grupo; $('abas').append(a);
   const s = el('section'), g = el('div', null, 'grade'); s.id = grupo; s.style.scrollMarginTop = '64px';
@@ -416,6 +444,7 @@ for (const [grupo, itens] of MENU) {
   }
   s.append(el('h2', grupo), g); $('cardapio').append(s);
 }
+// Só para as imagens de apresentação: começa com um pedido de exemplo.
 if (location.search.includes('exemplo')) {
   carrinho = adicionar(carrinho, {id: 'xbacon', nome: 'X-bacon', base: 2600, ponto: 'ao ponto', extras: [['Queijo extra', 300]]});
   carrinho = adicionar(carrinho, {id: 'batata', nome: 'Batata frita', base: 1800, ponto: '', extras: []});
