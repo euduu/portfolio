@@ -4,7 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Barbearia Dois Pentes, desde o primeiro corte (demonstração)</title>
 <link href="https://fonts.googleapis.com/css2?family=Limelight&family=Jost:wght@400;500;700&display=swap" rel="stylesheet">
+<!-- SITE DA BARBEARIA. Primeiro o visual, depois o conteúdo, e no fim o comportamento. -->
 <style>
+/* As cores e a letra do site. */
 :root{--petroleo:#0f2e2b;--noite:#0a201e;--latao:#d8ab4e;--leite:#f4efe4;--vinho:#9e2b2f;--azul:#274d7a;--t:Limelight,"Bahnschrift",serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -14,6 +16,7 @@ a{color:inherit}
 section,footer{padding:80px max(22px,calc((100% - 1040px)/2))}
 h1,h2,h3{font-weight:400;font-family:var(--t);line-height:1.05;margin:0;text-wrap:balance}
 h2{font-size:clamp(34px,5vw,56px);color:var(--latao);margin-bottom:28px;text-align:center}
+/* A primeira tela: nome da barbearia e botões. */
 .hero{min-height:100svh;display:grid;grid-template-columns:1fr auto;gap:40px;align-items:center;padding-top:50px;padding-bottom:50px;
   background:radial-gradient(70% 60% at 75% 45%,#1d5049,#0000 70%),repeating-linear-gradient(90deg,#ffffff06 0 2px,#0000 2px 46px)}
 h1{font-size:clamp(54px,10vw,128px);color:var(--leite);text-shadow:0 0 30px #d8ab4e55}
@@ -36,6 +39,7 @@ h1 span{display:block;color:var(--latao)}
   animation:girar 3s linear infinite}
 .poste .vidro::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000a,#0000 25%,#fff8 38%,#0000 55%,#000b)}
 @keyframes girar{to{transform:translateY(191.7px)}}
+/* A lista de serviços com preços. */
 .tabela{background:var(--leite);color:var(--petroleo)}
 .tabela h2{color:var(--vinho)}
 .servicos{list-style:none;margin:0 auto;padding:0;max-width:720px}
@@ -46,6 +50,7 @@ h1 span{display:block;color:var(--latao)}
 .servicos b{font:400 30px var(--t)}
 .resumo{max-width:720px;margin:22px auto 0;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
 .resumo strong{font:400 34px var(--t)}
+/* Horários e mapa. */
 .casa{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:50px}
 .casa h2{text-align:left;font-size:38px}
 .horas{list-style:none;padding:0;margin:0}
@@ -55,12 +60,14 @@ h1 span{display:block;color:var(--latao)}
 .fim{text-align:center;background:var(--vinho)}
 .fim h2{color:var(--leite)}
 footer{padding-top:30px;padding-bottom:30px;font-size:14px;opacity:.65;text-align:center}
+/* Ajustes para celular. */
 @media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr) 42px;gap:12px}.poste{width:42px}.poste .vidro{height:300px}.poste .tampa{height:16px}h1{font-size:clamp(38px,12vw,56px)}.hero p{font-size:18px}
   .servicos label{grid-template-columns:auto 1fr auto;font-size:19px}.servicos small{display:none}section{padding-top:56px;padding-bottom:56px}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
+<!-- Primeira tela: se está aberto, nome, frase e o poste girando. -->
 <section class="hero">
   <div>
     <div class="estado" id="estado"><i></i><span></span></div>
@@ -74,6 +81,7 @@ footer{padding-top:30px;padding-bottom:30px;font-size:14px;opacity:.65;text-alig
   <div class="poste" aria-hidden="true"><b class="bola"></b><b class="tampa"></b><div class="vidro"></div><b class="tampa"></b><b class="bola"></b></div>
 </section>
 
+<!-- Onde o cliente marca os serviços e vê o total. -->
 <section class="tabela" id="precos">
   <h2>Monte seu atendimento</h2>
   <ul class="servicos" id="servicos"></ul>
@@ -83,6 +91,7 @@ footer{padding-top:30px;padding-bottom:30px;font-size:14px;opacity:.65;text-alig
   </div>
 </section>
 
+<!-- Horários de funcionamento e o mapa desenhado. -->
 <section class="casa" id="onde">
   <div>
     <h2>Horários</h2>
@@ -105,6 +114,7 @@ footer{padding-top:30px;padding-bottom:30px;font-size:14px;opacity:.65;text-alig
   </div>
 </section>
 
+<!-- Chamada final com o botão do WhatsApp. -->
 <section class="fim">
   <h2>Seu próximo corte, sem fila</h2>
   <a class="botao" href="https://wa.me/?text=Ol%C3%A1!%20Quero%20marcar%20um%20hor%C3%A1rio%20na%20barbearia." target="_blank" rel="noopener">Chamar no WhatsApp</a>
@@ -113,21 +123,25 @@ footer{padding-top:30px;padding-bottom:30px;font-size:14px;opacity:.65;text-alig
 <script>
 const $ = id => document.getElementById(id);
 const el = (tag, texto) => { const e = document.createElement(tag); if (texto != null) e.textContent = texto; return e; };
+// SERVIÇOS E PREÇOS: nome, detalhe, preço e minutos. Para mudar um preço, é aqui.
 const SERVICOS = [['corte', 'Corte', 'tesoura ou máquina', 40, 40], ['barba', 'Barba', 'com toalha quente', 30, 30], ['infantil', 'Corte infantil', 'até 10 anos', 35, 30], ['sobrancelha', 'Sobrancelha', 'na navalha', 15, 10]];
+// Cria uma linha marcável para cada serviço.
 for (const [id, nome, detalhe, preco, min] of SERVICOS) {
   const li = el('li'), label = el('label'), c = el('input');
   c.type = 'checkbox'; c.value = id; c.dataset.preco = preco; c.dataset.min = min; c.checked = id === 'corte';
   label.append(c, el('span', nome), el('small', detalhe), el('b', 'R$ ' + preco));
   li.append(label); $('servicos').append(li);
 }
+// Soma o que foi marcado, aplica o desconto de corte com barba e prepara o botão "Marcar horário".
 function somar() {
   const m = [...document.querySelectorAll('#servicos input:checked')], v = m.map(x => x.value);
   let total = m.reduce((s, x) => s + Number(x.dataset.preco), 0), extra = '';
   if (v.includes('corte') && v.includes('barba')) { total -= 10; extra = ', com R$ 10 de desconto no combo'; }
   $('total').textContent = 'R$ ' + total;
   $('tempo').textContent = m.length ? `cerca de ${m.reduce((s, x) => s + Number(x.dataset.min), 0)} min${extra}` : 'escolha um serviço';
-  const s = v.includes('corte') && v.includes('barba') ? 'combo' : v.find(x => x !== 'sobrancelha') || 'corte';
-  $('marcar').href = '../3-agendamento/index.html?servico=' + s;
+  // vai para a agenda exatamente o que foi marcado; sem nada marcado, o botão só volta para a lista
+  const s = v.join('+') === 'corte+barba' ? 'combo' : v.join('+');
+  $('marcar').href = s ? '../3-agendamento/index.html?servico=' + encodeURIComponent(s) : '#precos';
 }
 $('servicos').onchange = somar; somar();
 
@@ -137,6 +151,7 @@ const aberto = dia !== 0 && h >= 9 && h < 19;
 $('estado').classList.toggle('aberto', aberto);
 $('estado').lastElementChild.textContent = aberto ? 'Aberto agora, até as 19h'
   : dia !== 0 && h < 9 ? 'Fechado, abre hoje às 9h' : dia === 6 || dia === 0 ? 'Fechado, abre segunda às 9h' : 'Fechado, abre amanhã às 9h';
+// Monta a lista de horários e destaca o dia de hoje.
 ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'].forEach((nome, i) => {
   const li = el('li'); if (i === dia) li.className = 'hoje';
   li.append(el('span', nome), el('span', i ? '9h às 19h' : 'Fechado')); $('horas').append(li);
