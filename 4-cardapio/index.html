@@ -2,96 +2,278 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lanches da Praça (demonstração)</title>
+<title>Lanches da Praça: peça pelo WhatsApp (demonstração)</title>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--gema:#ffc62e;--noite:#1d1a39;--branco:#fff;--nevoa:#f4f4f8;--linha:#dddce8;
-  --titulo:"Arial Rounded MT Bold",Nunito,"Segoe UI",sans-serif}
+:root{--tomate:#d9301f;--mostarda:#ffc21c;--molho:#2b120c;--papel:#fff8ec;--alface:#4e9a2f;--linha:#ecdcc0;
+  --t:"Lilita One","Arial Rounded MT Bold",sans-serif}
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.5 "Segoe UI",system-ui,sans-serif;background:var(--branco);color:var(--noite)}
-header{background:var(--gema);padding:32px max(20px,calc((100% - 940px)/2))}
-h1{margin:0;font:700 clamp(36px,6vw,64px)/1.05 var(--titulo)}
-h2{font:700 24px var(--titulo);margin:28px 0 4px}
-main{max-width:980px;margin:0 auto;padding:0 20px 40px;display:grid;grid-template-columns:1fr 340px;gap:36px;align-items:start}
-.item{display:flex;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--linha)}
-.item div{flex:1}
-.item small{display:block;color:#5d5a78}
-.item b{white-space:nowrap}
-button,input{font:inherit;color:inherit;border-radius:12px;border:2px solid var(--noite);padding:9px 14px;background:var(--branco)}
-button{cursor:pointer;font-weight:700}
-button:hover{background:var(--gema)}
-:focus-visible{outline:3px solid #6b5cff;outline-offset:2px}
-aside{position:sticky;top:12px;margin-top:28px;background:var(--nevoa);padding:20px 18px 28px;
-  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%}
-aside h2{margin-top:0}
-.linha{display:flex;gap:8px;align-items:center;padding:6px 0}
-.linha span{flex:1}
-.linha button{padding:0 10px}
-.total{display:flex;justify-content:space-between;border-top:2px dashed var(--noite);margin-top:8px;padding-top:8px;font-size:20px;font-weight:700}
-input{width:100%;margin-top:8px}
-#enviar{width:100%;margin-top:12px;background:var(--noite);color:var(--branco)}
-#enviar:disabled{opacity:.4;cursor:not-allowed}
-footer{text-align:center;font-size:14px;color:#5d5a78;padding:0 20px 28px}
-@media(max-width:760px){main{grid-template-columns:1fr}aside{position:static}}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.5 Nunito,"Segoe UI",sans-serif;background:var(--papel);color:var(--molho)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #2356d8;outline-offset:2px}
+header{background:var(--tomate) repeating-conic-gradient(from 0deg at 82% 120%,#0000 0 9deg,#ffffff14 9deg 18deg);color:#fff;
+  padding:36px max(20px,calc((100% - 1080px)/2)) 56px;position:relative}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-13px;height:26px;background:radial-gradient(circle 13px,var(--tomate) 98%,#0000) 0 0/32px 26px repeat-x}
+h1{font:400 clamp(44px,9vw,92px)/.95 var(--t);margin:0;color:var(--mostarda);text-shadow:4px 4px 0 var(--molho)}
+header p{margin:14px 0 0;font-size:19px;font-weight:600}
+.selo{display:inline-block;margin-top:14px;background:var(--papel);color:var(--molho);border-radius:30px;padding:5px 16px;font-weight:800}
+.selo i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--alface);margin-right:8px}
+nav{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow:auto;background:var(--papel);border-bottom:2px solid var(--linha);
+  padding:22px max(20px,calc((100% - 1080px)/2)) 10px}
+nav a{white-space:nowrap;text-decoration:none;color:inherit;font-weight:800;padding:7px 18px;border-radius:30px;border:2px solid var(--molho)}
+nav a:hover{background:var(--mostarda)}
+main{max-width:1120px;margin:0 auto;padding:0 20px 120px;display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:32px;align-items:start}
+h2{font:400 34px var(--t);margin:30px 0 12px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.prato{background:#fff;border:2px solid var(--molho);border-radius:18px;box-shadow:5px 5px 0 var(--molho);display:flex;flex-direction:column;overflow:hidden;
+  transition:transform .15s,box-shadow .15s}
+.prato:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--molho)}
+.prato figure{margin:0;background:var(--mostarda);height:140px;display:grid;place-items:center}
+.prato figure svg{height:122px}
+.prato div{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.prato strong{font:400 21px var(--t)}
+.prato small{opacity:.75;flex:1}
+.prato footer{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.prato footer b{font-size:19px;white-space:nowrap}
+.prato footer{flex-wrap:wrap;gap:8px}
+.botao{background:var(--tomate);color:#fff;border:2px solid var(--molho);border-radius:30px;padding:8px 18px;font-weight:800}
+.botao:hover{filter:brightness(1.1)}
+aside{position:sticky;top:76px;margin-top:26px;background:#fff;border:2px solid var(--molho);border-radius:6px 6px 0 0;padding:18px;
+  max-height:calc(100vh - 92px);overflow:auto}
+aside h2{margin:0 0 6px}
+.linha{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 0;border-bottom:2px dashed var(--linha);animation:entra .3s ease}
+@keyframes entra{from{opacity:0;transform:translateX(18px)}}
+.linha small{grid-column:1;opacity:.7}
+.qtd{display:flex;gap:6px;align-items:center;justify-self:end;font-weight:800}
+.qtd button,.fechar{width:30px;height:30px;border-radius:50%;border:2px solid var(--molho);background:#fff;font-weight:800;line-height:1;padding:0}
+.opcoes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.opcoes label{border:2px solid var(--molho);border-radius:12px;padding:8px;text-align:center;font-weight:800;cursor:pointer}
+.opcoes input{position:absolute;opacity:0}
+.opcoes label:has(:checked){background:var(--mostarda)}
+.opcoes label:has(:focus-visible){outline:3px solid #2356d8}
+.campo{width:100%;border:2px solid var(--linha);border-radius:12px;padding:10px 12px;margin-top:8px;background:#fff}
+.soma{display:flex;justify-content:space-between;margin-top:6px}
+.soma.total{font:400 28px var(--t);margin:8px 0}
+#enviar{width:100%;background:var(--alface);font-size:18px;padding:12px}
+#falta{display:block;text-align:center;margin-top:6px;min-height:1.4em;font-weight:600}
+#barra{display:none}
+dialog{border:3px solid var(--molho);border-radius:24px;padding:0;width:min(720px,calc(100vw - 20px));background:var(--papel);color:var(--molho)}
+dialog::backdrop{background:#2b120ccc}
+.monta{display:grid;grid-template-columns:1fr 1fr}
+.palco{background:var(--mostarda);display:grid;place-items:center;padding:20px;min-height:340px}
+.palco svg{width:100%;max-height:360px}
+.camada{animation:cair .45s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes cair{from{transform:translateY(-60px);opacity:0}}
+.escolhas{padding:20px}
+.escolhas h3{font:400 30px var(--t);margin:0 0 4px}
+.escolhas fieldset{border:0;padding:0;margin:14px 0}
+.escolhas legend{font-weight:800;margin-bottom:4px}
+.escolhas fieldset label{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:2px dashed var(--linha);cursor:pointer}
+input[type=checkbox],input[type=radio]{accent-color:var(--tomate)}
+.fechar{float:right}
+.aviso{text-align:center;font-size:14px;opacity:.7;padding:0 20px 90px}
+@media(max-width:860px){
+  main{grid-template-columns:minmax(0,1fr)}
+  aside{position:static;max-height:none}
+  #barra{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:6;justify-content:space-between;background:var(--molho);color:#fff;border:0;border-radius:40px;padding:15px 22px;font-weight:800}
+  .monta{grid-template-columns:1fr}.palco{min-height:210px}.palco svg{max-height:200px}
+  .grade{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<header><h1>Lanches da Praça</h1>Monte o pedido e envie pelo WhatsApp.</header>
+<header>
+  <h1>Lanches<br>da Praça</h1>
+  <p>Feito na chapa, na hora. Monte do seu jeito.</p>
+  <span class="selo"><i></i>Recebendo pedidos</span>
+</header>
+<nav id="abas" aria-label="Categorias"></nav>
 <main>
   <div id="cardapio"></div>
-  <aside>
+  <aside id="pedido">
     <h2>Seu pedido</h2>
-    <div id="carrinho"></div>
-    <div class="total"><span>Total</span><span id="total">R$ 0,00</span></div>
-    <input id="nome" placeholder="Seu nome" aria-label="Seu nome" maxlength="60">
-    <input id="endereco" placeholder="Endereço (vazio = retirar)" aria-label="Endereço de entrega" maxlength="120">
-    <button id="enviar" disabled>Enviar pelo WhatsApp</button>
-    <small id="dica"></small>
+    <div id="carrinho" aria-live="polite"></div>
+    <div class="opcoes">
+      <label><input type="radio" name="modo" value="entrega" checked>Entrega</label>
+      <label><input type="radio" name="modo" value="retirada">Retirar</label>
+    </div>
+    <input class="campo" id="nome" placeholder="Seu nome" aria-label="Seu nome" maxlength="60">
+    <input class="campo" id="endereco" placeholder="Rua, número e bairro" aria-label="Endereço" maxlength="120">
+    <select class="campo" id="pagamento" aria-label="Forma de pagamento"><option>Pix</option><option>Cartão na entrega</option><option>Dinheiro</option></select>
+    <input class="campo" id="troco" placeholder="Troco para quanto? (opcional)" aria-label="Troco para" inputmode="numeric" maxlength="6" hidden>
+    <div class="soma"><span>Itens</span><span id="subtotal"></span></div>
+    <div class="soma" id="linhaTaxa"><span>Taxa de entrega</span><span id="taxa"></span></div>
+    <div class="soma total"><span>Total</span><span id="total"></span></div>
+    <button class="botao" id="enviar">Enviar pelo WhatsApp</button>
+    <small id="falta" role="status"></small>
   </aside>
 </main>
-<footer>Projeto de demonstração. A lanchonete e os preços são fictícios.</footer>
+<p class="aviso">Projeto de demonstração. A lanchonete e os preços são fictícios.</p>
+<button id="barra" type="button"><span id="barraQtd"></span><span id="barraTotal"></span></button>
+<dialog id="montar" aria-labelledby="tituloMontar">
+  <div class="monta">
+    <div class="palco" id="palco"></div>
+    <form class="escolhas" id="form" method="dialog">
+      <button class="fechar" value="nao" aria-label="Fechar">×</button>
+      <h3 id="tituloMontar"></h3><small id="descricao"></small>
+      <fieldset id="pontos"><legend>Ponto da carne</legend></fieldset>
+      <fieldset id="extras"><legend>Turbine seu lanche</legend></fieldset>
+      <button class="botao" value="sim" id="confirmar" style="width:100%"></button>
+    </form>
+  </div>
+</dialog>
 <script src="logica.js"></script>
 <script>
-const MENU = {
-  'Lanches': [['X-salada', 'Carne, queijo, alface e tomate', 2200], ['X-bacon', 'Carne, queijo e bacon crocante', 2600], ['Veggie', 'Hambúrguer de grão-de-bico', 2400]],
-  'Porções': [['Batata frita', '400 g', 1800], ['Anéis de cebola', '300 g', 2000]],
-  'Bebidas': [['Suco natural', 'Laranja ou limão, 400 ml', 850], ['Refrigerante', 'Lata', 600]]
-};
-const qtds = new Map();
+const {reais, total, subtotal, adicionar, mudar, falta, mensagem, unitario, TAXA} = Pedido;
 const $ = id => document.getElementById(id);
-const el = (tag, texto, classe) => { const e = document.createElement(tag); if (texto) e.textContent = texto; if (classe) e.className = classe; return e; };
-const botao = (texto, rotulo, acao) => { const b = el('button', texto); b.type = 'button'; b.setAttribute('aria-label', rotulo); b.onclick = acao; return b; };
-const itens = () => [...qtds].map(([nome, i]) => ({nome, ...i}));
+const el = (tag, texto, classe) => { const e = document.createElement(tag); if (texto != null) e.textContent = texto; if (classe) e.className = classe; return e; };
 
-function mudar(nome, preco, passo) {
-  const qtd = (qtds.get(nome)?.qtd || 0) + passo;
-  if (qtd > 0) qtds.set(nome, {preco, qtd}); else qtds.delete(nome);
-  desenhar();
+/* Desenhos feitos em SVG. O lanche é montado camada por camada. */
+const CAMADAS = {
+  paoBaixo: [26, '<path d="M22 0h156v10q0 16-20 16H42q-20 0-20-16z" fill="#e09a3e" stroke="#2b120c" stroke-width="4"/>'],
+  carne: [24, '<rect x="18" width="164" height="24" rx="12" fill="#6b3418" stroke="#2b120c" stroke-width="4"/><path d="M36 9h14M82 14h18M130 8h20" stroke="#3c1a0b" stroke-width="4" stroke-linecap="round"/>'],
+  veg: [24, '<rect x="20" width="160" height="24" rx="12" fill="#c98a2b" stroke="#2b120c" stroke-width="4"/><g fill="#4e9a2f"><circle cx="55" cy="10" r="3"/><circle cx="95" cy="15" r="3"/><circle cx="140" cy="9" r="3"/></g>'],
+  queijo: [8, '<path d="M20 0h160l-6 10-22-2-10 20-12-19-52 1-8 14-12-15-32 1z" fill="#ffc21c" stroke="#2b120c" stroke-width="4" stroke-linejoin="round"/>'],
+  bacon: [12, '<path d="M14 8q14-12 28 0t28 0 28 0 28 0 28 0 30 0v8q-15 10-30 0t-28 0-28 0-28 0-28 0-28 0z" fill="#b5362a" stroke="#2b120c" stroke-width="3"/>'],
+  alface: [12, '<path d="M12 4h176q-4 18-18 10-8 16-24 4-12 12-28 1-14 13-30 0-16 12-30-1-14 10-24-4-18 8-22-10z" fill="#72b83c" stroke="#2b120c" stroke-width="3" stroke-linejoin="round"/>'],
+  tomate: [11, '<rect x="28" width="68" height="12" rx="6" fill="#e2432d" stroke="#2b120c" stroke-width="3"/><rect x="104" width="68" height="12" rx="6" fill="#e2432d" stroke="#2b120c" stroke-width="3"/>'],
+  cebola: [9, '<g fill="none" stroke="#a9528f" stroke-width="4"><ellipse cx="65" cy="6" rx="32" ry="6"/><ellipse cx="135" cy="6" rx="34" ry="6"/></g>'],
+  ovo: [13, '<path d="M30 10q10-14 40-8t50-2q45-4 50 10-6 10-40 6t-50 3-50-9z" fill="#fff" stroke="#2b120c" stroke-width="3"/><ellipse cx="100" cy="7" rx="18" ry="8" fill="#ffab00"/>'],
+  paoTopo: [46, '<path d="M20 46q0-48 80-48t80 48z" fill="#eda544" stroke="#2b120c" stroke-width="4" stroke-linejoin="round"/><g fill="#fff3d6"><ellipse cx="66" cy="20" rx="5" ry="3"/><ellipse cx="102" cy="11" rx="5" ry="3"/><ellipse cx="134" cy="22" rx="5" ry="3"/><ellipse cx="94" cy="30" rx="5" ry="3"/></g>']
+};
+function lanche(camadas, novas = []) {
+  let y = 250, corpo = '';
+  [...camadas, 'paoTopo'].forEach((nome, i) => {
+    const [altura, desenho] = CAMADAS[nome];
+    y -= altura - 1;
+    corpo += `<g transform="translate(0 ${y})"><g class="${novas.includes(nome) ? 'camada' : ''}">${desenho}</g></g>`;
+  });
+  const topo = Math.min(y - 8, 100);
+  return `<svg viewBox="0 ${topo} 200 ${262 - topo}" role="img" aria-label="Desenho do lanche"><ellipse cx="100" cy="252" rx="92" ry="7" fill="#0002"/>${corpo}</svg>`;
+}
+const DESENHOS = {
+  batata: '<g stroke="#2b120c" stroke-width="3" fill="#ffd45a"><path d="M62 74l-8-56 13-2 9 56zM82 70l-2-62h13l1 62zM104 70l6-60 13 2-7 60zM124 76l15-52 12 5-15 50z"/><path d="M50 62h100l-14 70H64z" fill="#d9301f"/></g><circle cx="100" cy="98" r="15" fill="#fff8ec"/>',
+  aneis: '<g fill="none" stroke="#d98a24" stroke-width="17"><circle cx="72" cy="92" r="30"/><circle cx="128" cy="92" r="30"/><circle cx="100" cy="50" r="30"/></g>',
+  suco: '<path d="M62 30h76l-10 104H72z" fill="#fff8" stroke="#2b120c" stroke-width="4"/><path d="M68 54h64l-7 76H75z" fill="#ff9f1c"/><path d="M106 60l22-52h20" fill="none" stroke="#d9301f" stroke-width="7"/><circle cx="62" cy="34" r="20" fill="#ffc21c" stroke="#2b120c" stroke-width="4"/>',
+  refri: '<rect x="68" y="22" width="64" height="112" rx="12" fill="#d9301f" stroke="#2b120c" stroke-width="4"/><path d="M68 66q32-20 64 0v20q-32-20-64 0z" fill="#fff8ec"/><path d="M80 22v-8h40v8" fill="#ccc" stroke="#2b120c" stroke-width="4"/>'
+};
+const desenho = p => p.camadas ? lanche(p.camadas) : `<svg viewBox="40 0 120 140" aria-hidden="true">${DESENHOS[p.id]}</svg>`;
+
+const MENU = [
+  ['Lanches', [
+    {id: 'xsalada', nome: 'X-salada', base: 2200, texto: 'Carne de 150 g, queijo, alface e tomate', camadas: ['paoBaixo', 'carne', 'queijo', 'tomate', 'alface']},
+    {id: 'xbacon', nome: 'X-bacon', base: 2600, texto: 'Carne de 150 g, queijo e bacon crocante', camadas: ['paoBaixo', 'carne', 'queijo', 'bacon']},
+    {id: 'xtudo', nome: 'X-tudo da Praça', base: 3400, texto: 'Carne, queijo, bacon, ovo, cebola, tomate e alface', camadas: ['paoBaixo', 'carne', 'queijo', 'bacon', 'ovo', 'cebola', 'tomate', 'alface']},
+    {id: 'veg', nome: 'Verdinho', base: 2400, texto: 'Hambúrguer de grão-de-bico, tomate e alface', camadas: ['paoBaixo', 'veg', 'tomate', 'cebola', 'alface']}]],
+  ['Porções', [
+    {id: 'batata', nome: 'Batata frita', base: 1800, texto: '400 g, sequinha'},
+    {id: 'aneis', nome: 'Anéis de cebola', base: 2000, texto: '300 g, empanados na hora'}]],
+  ['Bebidas', [
+    {id: 'suco', nome: 'Suco natural', base: 850, texto: 'Laranja, 400 ml'},
+    {id: 'refri', nome: 'Refrigerante', base: 600, texto: 'Lata gelada'}]]
+];
+const EXTRAS = [['Carne extra', 800, 'carne'], ['Queijo extra', 300, 'queijo'], ['Bacon', 400, 'bacon'], ['Ovo', 250, 'ovo'], ['Cebola roxa', 150, 'cebola']];
+let carrinho = [], atual = null;
+
+function por(item) { carrinho = adicionar(carrinho, item); desenhar(); }
+
+function abrir(p) {
+  atual = p;
+  $('form').reset();
+  $('tituloMontar').textContent = p.nome;
+  $('descricao').textContent = p.texto;
+  const opcao = (tipo, nome, valor, rotulo, preco, marcado) => {
+    const l = el('label'), i = el('input'), t = el('span');
+    i.type = tipo; i.name = nome; i.value = valor; i.defaultChecked = marcado;
+    t.append(i, ' ' + rotulo); l.append(t);
+    if (preco) l.append(el('b', '+ ' + reais(preco)));
+    return l;
+  };
+  $('pontos').hidden = p.id === 'veg';
+  $('pontos').replaceChildren($('pontos').firstElementChild, ...['mal passada', 'ao ponto', 'bem passada'].map(x => opcao('radio', 'ponto', x, x, 0, x === 'ao ponto')));
+  $('extras').replaceChildren($('extras').firstElementChild, ...EXTRAS.filter(e => p.id !== 'veg' || !['Carne extra', 'Bacon'].includes(e[0])).map(e => opcao('checkbox', 'extra', e[0], e[0], e[1])));
+  montagem();
+  $('montar').showModal();
+}
+function escolhido() {
+  const nomes = new FormData($('form')).getAll('extra');
+  return {id: atual.id, nome: atual.nome, base: atual.base, ponto: atual.id === 'veg' ? '' : new FormData($('form')).get('ponto'),
+    extras: EXTRAS.filter(e => nomes.includes(e[0])).map(e => [e[0], e[1]])};
+}
+function montagem(nova) {
+  const item = escolhido(), camadas = [...atual.camadas];
+  for (const [nome] of item.extras) {
+    const c = EXTRAS.find(e => e[0] === nome)[2];
+    camadas.splice(c === 'carne' ? 2 : camadas.length, 0, c);
+  }
+  $('palco').innerHTML = lanche(camadas, nova ? [nova] : camadas);
+  $('confirmar').textContent = 'Adicionar por ' + reais(unitario(item));
+}
+$('form').onchange = e => { if (e.target.name === 'extra') montagem(e.target.checked ? EXTRAS.find(x => x[0] === e.target.value)[2] : 'nada'); };
+$('montar').onclose = () => { if ($('montar').returnValue === 'sim') por(escolhido()); $('montar').returnValue = ''; };
+
+function pedido() {
+  return {carrinho, nome: $('nome').value, endereco: $('endereco').value, pagamento: $('pagamento').value, troco: $('troco').value,
+    modo: document.querySelector('[name=modo]:checked').value};
 }
 function desenhar() {
-  $('carrinho').replaceChildren(...itens().map(i => {
-    const l = el('div', '', 'linha');
-    l.append(el('span', `${i.qtd}x ${i.nome}`), botao('−', 'Tirar ' + i.nome, () => mudar(i.nome, i.preco, -1)), botao('+', 'Mais ' + i.nome, () => mudar(i.nome, i.preco, 1)));
+  const p = pedido();
+  $('carrinho').replaceChildren(...carrinho.map((i, n) => {
+    const l = el('div', null, 'linha'), q = el('div', null, 'qtd');
+    const menos = el('button', '−'), mais = el('button', '+');
+    menos.type = mais.type = 'button';
+    menos.setAttribute('aria-label', 'Tirar um ' + i.nome); mais.setAttribute('aria-label', 'Mais um ' + i.nome);
+    menos.onclick = () => { carrinho = mudar(carrinho, n, -1); desenhar(); };
+    mais.onclick = () => { carrinho = mudar(carrinho, n, 1); desenhar(); };
+    q.append(menos, el('span', i.qtd), mais);
+    const detalhe = [i.ponto, ...i.extras.map(e => e[0])].filter(Boolean).join(', ');
+    l.append(el('strong', i.nome), q, el('small', detalhe), el('b', reais(unitario(i) * i.qtd)));
     return l;
   }));
-  if (!qtds.size) $('carrinho').textContent = 'Nada ainda. Toque em "Adicionar".';
-  $('total').textContent = reais(total(itens()));
-  const pronto = qtds.size && $('nome').value.trim();
-  $('enviar').disabled = !pronto;
-  $('dica').textContent = qtds.size && !pronto ? 'Escreva seu nome para enviar.' : '';
+  if (!carrinho.length) $('carrinho').textContent = 'Seu pedido está vazio. Escolha um lanche para começar.';
+  const entrega = p.modo === 'entrega';
+  $('endereco').hidden = !entrega; $('linhaTaxa').hidden = !entrega;
+  $('troco').hidden = p.pagamento !== 'Dinheiro';
+  $('subtotal').textContent = reais(subtotal(carrinho));
+  $('taxa').textContent = reais(carrinho.length ? TAXA : 0);
+  $('total').textContent = reais(total(carrinho, p.modo));
+  const qtd = carrinho.reduce((s, i) => s + i.qtd, 0);
+  $('barra').hidden = !qtd;
+  $('barraQtd').textContent = `Ver pedido (${qtd})`;
+  $('barraTotal').textContent = reais(total(carrinho, p.modo));
+  if (!falta(p)) $('falta').textContent = '';
 }
-for (const [grupo, produtos] of Object.entries(MENU)) {
-  $('cardapio').append(el('h2', grupo));
-  for (const [nome, detalhe, preco] of produtos) {
-    const item = el('div', '', 'item'), texto = el('div');
-    texto.append(el('strong', nome), el('small', detalhe));
-    item.append(texto, el('b', reais(preco)), botao('Adicionar', 'Adicionar ' + nome, () => mudar(nome, preco, 1)));
-    $('cardapio').append(item);
+$('pedido').oninput = desenhar;
+$('enviar').onclick = () => {
+  const p = pedido();
+  if (falta(p)) return $('falta').textContent = falta(p);
+  window.open('https://wa.me/?text=' + encodeURIComponent(mensagem(p)), '_blank', 'noopener');
+};
+$('barra').onclick = () => $('pedido').scrollIntoView();
+
+for (const [grupo, itens] of MENU) {
+  const a = el('a', grupo); a.href = '#' + grupo; $('abas').append(a);
+  const s = el('section'), g = el('div', null, 'grade'); s.id = grupo; s.style.scrollMarginTop = '64px';
+  for (const p of itens) {
+    const card = el('article', null, 'prato'), fig = el('figure'), corpo = el('div'), pe = el('footer');
+    fig.innerHTML = desenho(p);
+    const b = el('button', p.camadas ? 'Montar' : 'Adicionar', 'botao'); b.type = 'button';
+    b.setAttribute('aria-label', (p.camadas ? 'Montar ' : 'Adicionar ') + p.nome);
+    b.onclick = () => p.camadas ? abrir(p) : por({id: p.id, nome: p.nome, base: p.base, extras: [], ponto: ''});
+    pe.append(el('b', reais(p.base)), b);
+    corpo.append(el('strong', p.nome), el('small', p.texto), pe);
+    card.append(fig, corpo); g.append(card);
   }
+  s.append(el('h2', grupo), g); $('cardapio').append(s);
 }
-$('nome').oninput = desenhar;
-$('enviar').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(mensagem(itens(), $('nome').value, $('endereco').value)), '_blank', 'noopener');
-// ?exemplo preenche um pedido para as imagens do portfólio
-if (location.search === '?exemplo') { mudar('X-bacon', 2600, 2); mudar('Batata frita', 1800, 1); mudar('Suco natural', 850, 2); }
+if (location.search.includes('exemplo')) {
+  carrinho = adicionar(carrinho, {id: 'xbacon', nome: 'X-bacon', base: 2600, ponto: 'ao ponto', extras: [['Queijo extra', 300]]});
+  carrinho = adicionar(carrinho, {id: 'batata', nome: 'Batata frita', base: 1800, ponto: '', extras: []});
+}
 desenhar();
 </script>
 </body>
