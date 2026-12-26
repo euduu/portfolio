@@ -18,7 +18,18 @@ for (const [nome, lado] of Object.entries(PRATOS)) {
 test('modelo baixado tem autor, licença e link; os nossos não', async () => {
   const {createRequire} = await import('node:module');
   for (const item of createRequire(import.meta.url)('../dados.js')) {
-    if (['suco', 'jarra'].includes(item.id)) assert.equal(item.credito, null);
+    if (item.semAR || ['suco', 'jarra'].includes(item.id)) assert.equal(item.credito, null);
     else assert.ok(item.credito.autor && item.credito.licenca && item.credito.link.startsWith('https://'), item.id);
+  }
+});
+
+test('toda foto existe, é JPEG e leve; item sem 3D tem foto', async () => {
+  const {createRequire} = await import('node:module');
+  for (const item of createRequire(import.meta.url)('../dados.js')) {
+    if (item.semAR) assert.ok(item.foto, item.id);
+    if (!item.foto) continue;
+    const foto = readFileSync(new URL('../' + item.foto, import.meta.url));
+    assert.deepEqual([foto[0], foto[1]], [0xff, 0xd8], item.id);
+    assert.ok(foto.length < 250 * 1024, `${item.id} ${foto.length} bytes`);
   }
 });
