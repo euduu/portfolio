@@ -1,3 +1,4 @@
+// AS CONTAS DO PAINEL DE VENDAS.
 // Valores em centavos. CSV com ";": data;produto;quantidade;valor unitário
 (() => {
   const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
@@ -11,6 +12,7 @@
     return /^\d+$/.test(n) ? Number(n + resto.padEnd(2, '0')) : NaN;
   }
 
+  // Lê a planilha linha por linha; linha com erro é contada e ignorada.
   function lerCSV(texto) {
     const linhas = texto.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
     const cabecalho = (linhas.shift() || '').toLowerCase().split(';').map(c => c.trim());
@@ -32,12 +34,14 @@
     return {vendas, ignoradas};
   }
 
+  // Dia da semana e soma por produto ou por data.
   const semana = data => new Date(data + 'T00:00:00Z').getUTCDay();
   function somar(vendas, chave) {
     const t = new Map();
     for (const v of vendas) t.set(v[chave], (t.get(v[chave]) || 0) + v.total);
     return [...t];
   }
+  // Os números do painel: total, vendas, itens e média.
   function resumo(vendas) {
     const total = vendas.reduce((s, v) => s + v.total, 0);
     const porSemana = Array(7).fill(0);
@@ -47,6 +51,7 @@
       porProduto: somar(vendas, 'produto').sort((a, b) => b[1] - a[1]),
       porDia: somar(vendas, 'data').sort((a, b) => a[0].localeCompare(b[0]))};
   }
+  // Separa o período escolhido do período anterior, para comparar.
   function periodo(vendas, dias) {
     if (!dias || !vendas.length) return {atual: vendas, anterior: []};
     const fim = Date.parse(vendas.reduce((m, v) => v.data > m ? v.data : m, ''));
@@ -68,6 +73,7 @@
     return frases;
   }
 
+  // Deixa estas contas disponíveis para a página e para os testes.
   const L = {lerCSV, resumo, periodo, variacao, destaques, semana};
   if (typeof module !== 'undefined') module.exports = L; else window.Vendas = L;
 })();

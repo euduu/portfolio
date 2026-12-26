@@ -4,7 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Café Aurora: painel de vendas (demonstração)</title>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<!-- PAINEL DE VENDAS DA CAFETERIA. Primeiro o visual, depois o conteúdo, e no fim o comportamento. -->
 <style>
+/* Cores e visual geral. */
 :root{color-scheme:dark;--fundo:#141110;--card:#1e1a18;--tx:#fbf5ef;--mu:#b5a89d;--linha:#332c28;--serie:#c98500;--bom:#3fbf6a;--ruim:#f0706a}
 *{box-sizing:border-box}
 body{margin:0;font:14px/1.5 Sora,"Segoe UI",sans-serif;background:var(--fundo);color:var(--tx)}
@@ -23,6 +25,7 @@ input[type=file]{position:absolute;opacity:0;width:1px}
 .filtros{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 6px;align-items:center}
 #aviso{color:var(--mu);min-height:1.5em;margin:0 0 10px}
 .card{background:var(--card);border:1px solid var(--linha);border-radius:16px;padding:18px;min-width:0}
+/* Quadros de números, gráficos e tabela. */
 .numeros{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:12px}
 .numeros b{display:block;font-size:26px;font-weight:600;margin:4px 0}
 .numeros .card:first-child b{font-size:44px;font-weight:800;letter-spacing:-1.5px}
@@ -46,12 +49,14 @@ table{width:100%;border-collapse:collapse;margin-top:8px}td{border-top:1px solid
 #solta{position:fixed;inset:10px;border:3px dashed var(--serie);border-radius:20px;background:#000d;display:none;place-items:center;font-size:24px;font-weight:800;z-index:9}
 body.arrastando #solta{display:grid}
 footer{margin-top:18px;font-size:12px;color:var(--mu)}
+/* Ajustes para celular. */
 @media(max-width:860px){.numeros{grid-template-columns:1fr 1fr}.numeros .card:first-child{grid-column:1/-1}.grade{grid-template-columns:minmax(0,1fr)}.numeros b{font-size:20px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <main>
+  <!-- Título, botão de baixar o Excel e de abrir a sua planilha. -->
   <div class="topo">
     <div><h1>Café Aurora</h1><span class="mu">Painel de vendas</span></div>
     <div>
@@ -59,11 +64,13 @@ footer{margin-top:18px;font-size:12px;color:var(--mu)}
       <label class="botao">Abrir minha planilha<input type="file" id="arquivo" accept=".xlsx,.csv,text/csv"></label>
     </div>
   </div>
+  <!-- Filtros de período e de produto. -->
   <div class="filtros" id="periodos" role="group" aria-label="Período">
     <button type="button" data-dias="30">30 dias</button><button type="button" data-dias="90">90 dias</button><button type="button" data-dias="0" aria-pressed="true">Tudo</button>
     <select id="produto" aria-label="Produto"></select>
   </div>
   <p id="aviso" role="status"></p>
+  <!-- Os quatro números principais. -->
   <div class="numeros">
     <div class="card"><span class="mu">Total vendido</span><b id="total"></b><span class="delta" id="dTotal"></span></div>
     <div class="card"><span class="mu">Vendas</span><b id="pedidos"></b><span class="delta" id="dPedidos"></span></div>
@@ -71,6 +78,7 @@ footer{margin-top:18px;font-size:12px;color:var(--mu)}
     <div class="card"><span class="mu">Média por venda</span><b id="media"></b><span class="delta" id="dMedia"></span></div>
   </div>
   <ul class="destaques" id="destaques"></ul>
+  <!-- Gráficos: evolução, produtos e dia da semana. -->
   <div class="grade">
     <section class="card largo"><h2>Evolução das vendas</h2><small id="grao"></small><div id="evolucao"></div></section>
     <section class="card"><h2>Produtos</h2><small>Clique em um para filtrar</small><div id="produtos"></div></section>
@@ -84,6 +92,7 @@ footer{margin-top:18px;font-size:12px;color:var(--mu)}
 <script src="logica.js?v=2"></script>
 <script src="planilha.js"></script>
 <script>
+// Traz as contas do logica.js e cria atalhos.
 const {lerCSV, resumo, periodo, variacao, destaques, semana} = Vendas;
 const $ = id => document.getElementById(id);
 const brl = c => (c / 100).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
@@ -92,6 +101,7 @@ const el = (tag, texto) => { const e = document.createElement(tag); if (texto !=
 const s = (tag, a, texto) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in a) e.setAttribute(k, a[k]); if (texto != null) e.textContent = texto; return e; };
 let todas = [], dias = 0, produto = '';
 
+// Caixinha que aparece ao passar o mouse.
 function dica(alvo, texto) {
   alvo.onpointermove = e => {
     const d = $('dica'); d.textContent = texto; d.hidden = false;
@@ -110,6 +120,7 @@ function serie(porDia) {
   }
   return {pontos: [...t], grao: 'Por semana, a partir de cada segunda'};
 }
+// Desenha o gráfico de linha.
 function evolucao(porDia) {
   const alvo = $('evolucao'), {pontos, grao} = serie(porDia);
   $('grao').textContent = grao;
@@ -139,6 +150,7 @@ function evolucao(porDia) {
   alvo.replaceChildren(g);
 }
 
+// Recalcula e redesenha o painel com o filtro escolhido.
 function desenhar() {
   const p = periodo(todas, dias), filtro = v => !produto || v.produto === produto;
   const atual = p.atual.filter(filtro), r = resumo(atual), a = resumo(p.anterior.filter(filtro));
@@ -171,6 +183,7 @@ function desenhar() {
   $('tabela').replaceChildren(...geral.porProduto.map(([n, v]) => { const tr = el('tr'); tr.append(el('td', n), el('td', brl(v))); return tr; }));
 }
 
+// Recebe as vendas lidas e mostra na tela.
 function carregar({vendas, ignoradas}, origem) {
   todas = vendas; produto = '';
   $('aviso').textContent = `${origem}: ${vendas.length} ${vendas.length === 1 ? 'venda lida' : 'vendas lidas'}` + (ignoradas ? `, ${ignoradas} linha(s) ignorada(s).` : '.');
@@ -194,12 +207,14 @@ function exemplo() {
   return linhas.join('\n');
 }
 
+// Botões de período e lista de produtos.
 document.querySelectorAll('[data-dias]').forEach(b => b.onclick = () => {
   dias = Number(b.dataset.dias);
   document.querySelectorAll('[data-dias]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   desenhar();
 });
 $('produto').onchange = e => { produto = e.target.value; desenhar(); };
+// Abrir a planilha escolhida ou arrastada para a página (Excel ou CSV).
 async function abrir(f) {
   if (!f) return;
   const bytes = await f.arrayBuffer();
@@ -217,6 +232,7 @@ $('arquivo').onchange = e => abrir(e.target.files[0]);
 addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('arrastando'); });
 addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('arrastando'); });
 addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('arrastando'); abrir(e.dataTransfer.files[0]); });
+// Baixar o relatório em Excel com o que está na tela.
 $('modelo').onclick = () => {
   const vendas = periodo(todas, dias).atual.filter(v => !produto || v.produto === produto);
   if (!vendas.length) return void ($('aviso').textContent = 'Não há vendas nesse filtro para baixar.');
@@ -225,6 +241,7 @@ $('modelo').onclick = () => {
   a.href = URL.createObjectURL(new Blob([Planilha.gerarXLSX({vendas, periodo: filtro})], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
   a.download = 'cafe-aurora-vendas.xlsx'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
+// Redesenha se a janela mudar de tamanho, e carrega o exemplo ao abrir.
 let largura = 0;
 new ResizeObserver(([e]) => { const w = Math.round(e.contentRect.width); if (w && w !== largura) { largura = w; if (todas.length) desenhar(); } }).observe($('evolucao'));
 carregar(lerCSV(exemplo()), 'Dados de exemplo');

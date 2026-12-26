@@ -1,10 +1,13 @@
+// Esta é a parte mais técnica do portfólio: monta o arquivo do Excel do zero.
 // Gera e lê arquivos .xlsx sem bibliotecas: um .xlsx é um ZIP com arquivos XML.
 (() => {
+  // Nomes e endereços fixos que o Excel exige.
   const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
   const COLUNAS = ['Data', 'Produto', 'Quantidade', 'Valor unitário', 'Total', 'Dia da semana', 'Mês'];
   const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
   const NS = 'http://schemas.openxmlformats.org';
   const REL = NS + '/officeDocument/2006/relationships';
+  // Protege o texto para não quebrar o arquivo, converte datas e indica como as partes internas do arquivo se ligam.
   const esc = t => String(t).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const serial = data => Math.round((Date.parse(data) - Date.UTC(1899, 11, 30)) / 864e5);
@@ -37,6 +40,7 @@
     return saida;
   }
 
+  // Cores, letras, bordas e formatos (dinheiro, data) das células.
   // ---------- Estilos (o número é o índice usado nas células) ----------
   const E = {titulo: 1, sub: 2, cabeca: 3, texto: 4, data: 5, inteiro: 6, reais: 7, mes: 8, pct: 9, rotulo: 10, kpiReais: 11, kpiInteiro: 12, secao: 13, longo: 14};
   function estilos() {
@@ -66,6 +70,7 @@
     if (typeof valor === 'number') return `<c r="${ref}"${s}><v>${valor}</v></c>`;
     return `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${esc(valor)}</t></is></c>`;
   }
+  // Monta uma aba da planilha.
   function folha({linhas, larguras, alturas = {}, fixar, depois = '', paisagem = true}) {
     const dados = linhas.map((l, i) => l ? `<row r="${i + 1}"${alturas[i + 1] ? ` ht="${alturas[i + 1]}" customHeight="1"` : ''}>${l.map((c, j) => c ? celula(String.fromCharCode(65 + j) + (i + 1), c) : '').join('')}</row>` : '').join('');
     const painel = fixar ? '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>' : '';
@@ -76,6 +81,7 @@
       `<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="${paisagem ? 'landscape' : 'portrait'}" fitToHeight="0"/>${fim || ''}</worksheet>`;
   }
 
+  // Monta o gráfico "Vendas por mês" dentro do Excel.
   function grafico(ultimaLinha, primeira, meses) {
     const pontos = f => `<c:ptCount val="${meses.length}"/>` + meses.map((m, i) => `<c:pt idx="${i}"><c:v>${f(m)}</c:v></c:pt>`).join('');
     const texto = t => `<c:tx><c:rich><a:bodyPr/><a:p><a:pPr><a:defRPr sz="1300" b="1"/></a:pPr><a:r><a:rPr lang="pt-BR" sz="1300" b="1"/><a:t>${t}</a:t></a:r></a:p></c:rich></c:tx>`;
@@ -90,6 +96,7 @@
       '</c:plotArea><c:plotVisOnly val="1"/></c:chart></c:chartSpace>';
   }
 
+  // Monta o relatório completo: abas Resumo, Vendas e Como usar.
   function gerarXLSX({vendas, periodo}) {
     const reais = c => c / 100;
     const soma = lista => lista.reduce((s, v) => s + v.total, 0);
@@ -161,6 +168,7 @@
 
     const tipo = (parte, t) => `<Override PartName="/${parte}" ContentType="application/vnd.openxmlformats-officedocument.${t}+xml"/>`;
     const abas = ['Resumo', 'Vendas', 'Como usar'];
+    // Junta todas as peças em um único arquivo .xlsx.
     return zip([
       ['[Content_Types].xml', `${XML}<Types xmlns="${NS}/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>` +
         tipo('xl/workbook.xml', 'spreadsheetml.sheet.main') + tipo('xl/styles.xml', 'spreadsheetml.styles') + abas.map((_, i) => tipo(`xl/worksheets/sheet${i + 1}.xml`, 'spreadsheetml.worksheet')).join('') +
@@ -209,6 +217,7 @@
   const textos = xml => solto([...xml.matchAll(/<t(?:\s[^>]*)?>([^<]*)<\/t>/g)].map(m => m[1]).join(''));
   const atributo = (tag, nome) => (tag.match(new RegExp(`\\s${nome}="([^"]*)"`)) || [])[1];
 
+  // Lê um Excel aberto pelo usuário e transforma em texto que o painel entende.
   async function lerXLSX(buffer) {
     const ler = await abrirZip(buffer);
     const abas = (await ler('xl/workbook.xml')).match(/<sheet\s[^>]*>/g) || [];
