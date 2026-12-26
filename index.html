@@ -2,42 +2,177 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Portfólio: sites e sistemas para pequenos negócios</title>
+<title>Sites e sistemas para o comércio de bairro</title>
+<meta name="description" content="Cinco projetos de demonstração funcionando: cardápio, agendamento, painel de vendas, controle financeiro e site.">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&family=Lilita+One&family=Limelight&display=swap" rel="stylesheet">
 <style>
+:root{--ceu:#1b2a6b;--tinta:#14112b;--cal:#fbf9f2;--sol:#ffcc12;--letreiro:#e8402a;--t:Bungee,"Arial Black",sans-serif}
 *{box-sizing:border-box}
-body{margin:0;font:17px/1.6 "Segoe UI",system-ui,sans-serif;background:#fff;color:#171a21}
-main{max-width:1040px;margin:0 auto;padding:48px 22px}
-h1{font:700 clamp(32px,5vw,52px)/1.1 Bahnschrift,"Segoe UI",sans-serif;margin:0 0 8px;max-width:24ch}
-h2{font-size:24px;margin:0 0 6px}
-article{display:grid;grid-template-columns:3fr 2fr;gap:28px;align-items:center;margin-top:56px}
-img{width:100%;border:1px solid #d9dce3;border-radius:8px;display:block}
-p{margin:0 0 12px}
-a{color:#1f56b8;font-weight:600}
-footer{margin-top:64px;font-size:14px;color:#5b6170}
-@media(max-width:720px){article{grid-template-columns:1fr;gap:12px}}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;font:18px/1.6 Figtree,"Segoe UI",sans-serif;background:var(--cal);color:var(--tinta);overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid #19b7ff;outline-offset:3px}
+h1,h2{font-family:var(--t);font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+
+.ceu{background:linear-gradient(#0f1747,var(--ceu) 45%,#b4557a 80%,#ff9d5c);color:var(--cal);padding-top:54px;position:relative}
+.intro{max-width:1180px;margin:0 auto;padding:0 22px}
+h1{font-size:clamp(34px,6.4vw,82px);max-width:15ch;text-shadow:0 5px 0 #0005}
+h1 em{font-style:normal;display:block;color:var(--sol)}
+.intro p{max-width:46ch;font-size:20px;margin:18px 0 0}
+
+/* a rua: cada projeto é uma loja */
+.rua{display:flex;gap:10px;align-items:flex-end;overflow-x:auto;padding:54px max(22px,calc((100% - 1180px)/2)) 0;scroll-snap-type:x proximity}
+.loja{flex:1 0 190px;scroll-snap-align:center;background:var(--parede);border:0;border-radius:6px 6px 0 0;padding:0;display:flex;flex-direction:column;position:relative;
+  text-align:center;color:var(--tinta);transition:transform .25s cubic-bezier(.3,1.6,.5,1),filter .25s;box-shadow:inset -10px 0 0 #0001}
+.loja:hover,.loja:focus-visible{transform:translateY(-12px)}
+.loja::before{content:"";position:absolute;left:-4px;right:-4px;top:-12px;height:12px;background:var(--friso);border-radius:4px}
+.placa{margin:16px 10px 10px;min-height:76px;display:grid;place-items:center;padding:6px;border-radius:8px;background:var(--friso);color:var(--parede);
+  font-size:23px;line-height:1.05;border:3px solid var(--cal);box-shadow:0 4px 0 #0003}
+.toldo{height:38px;margin:0 -6px;background:repeating-linear-gradient(90deg,var(--friso) 0 22px,var(--cal) 22px 44px);
+  -webkit-mask:linear-gradient(#000 0 0) top/100% 26px no-repeat,radial-gradient(circle 11px at 11px 2px,#000 98%,#0000) 0 100%/22px 14px repeat-x}
+.janela{margin:2px 14px 0;height:128px;background:#2a2550;border:6px solid var(--friso);border-radius:4px;display:grid;place-items:center;transition:background .25s}
+.loja:hover .janela,.loja:focus-visible .janela{background:#ffe9a8}
+.janela svg{width:100%;height:100%}
+.porta{margin:12px auto 0;width:58px;height:74px;background:var(--friso);border-radius:30px 30px 0 0;position:relative}
+.porta::after{content:"";position:absolute;right:11px;top:42px;width:8px;height:8px;border-radius:50%;background:var(--sol)}
+.nome{position:absolute;left:0;right:0;bottom:0;transform:translateY(100%);padding:12px 4px 0;font-weight:800;color:var(--cal);font-size:15px;line-height:1.2}
+/* calçada portuguesa em ondas */
+.calcada{height:96px;background:var(--cal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='48'%3E%3Cpath d='M0 12Q30-8 60 12t60 0v14Q90 46 60 26T0 26z' fill='%2314112b'/%3E%3C/svg%3E") 0 2px/120px 48px repeat-x;
+  border-top:44px solid #3a355c}
+
+.projeto{padding:84px max(22px,calc((100% - 1180px)/2));display:grid;grid-template-columns:340px minmax(0,1fr);gap:48px;align-items:start;background:var(--fundo);color:var(--texto,var(--tinta))}
+.projeto h2{font-size:clamp(28px,3.4vw,40px)}
+.projeto>div:first-child{position:sticky;top:24px}
+.projeto p{margin:14px 0}
+.tente{list-style:none;padding:0;margin:18px 0}
+.tente li{padding:9px 0 9px 30px;position:relative;border-top:2px dashed currentColor}
+.tente li::before{content:"";position:absolute;left:2px;top:17px;width:13px;height:13px;border-radius:50%;background:var(--marca)}
+.feito{font-size:15px;opacity:.75}
+.acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.botao{display:inline-block;background:var(--tinta);color:var(--cal);border:2px solid var(--tinta);border-radius:40px;padding:10px 22px;font-weight:800;text-decoration:none;box-shadow:0 5px 0 #0004}
+.botao:hover{transform:translateY(-2px)}
+.troca{display:inline-flex;gap:4px;padding:4px;border-radius:40px;background:#0003;margin-bottom:14px}
+.troca button{border:0;background:none;border-radius:40px;padding:5px 18px;font-weight:600;font-size:15px}
+.troca button[aria-pressed=true]{background:var(--cal);color:var(--tinta)}
+.tela{position:relative;margin:0 auto;border-radius:16px;overflow:hidden;background:#000;border:10px solid #0c0a1a;box-shadow:0 34px 70px #0006;transition:width .45s,height .45s}
+.tela iframe{border:0;transform-origin:0 0;background:#fff;display:block}
+.tela.celular{border-radius:42px;border-width:12px}
+
+.como{background:var(--sol);padding:84px max(22px,calc((100% - 1180px)/2))}
+.como h2{font-size:clamp(30px,4.4vw,52px);max-width:18ch}
+.passos{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px;margin-top:36px;padding:0;list-style:none;counter-reset:p}
+.passos li{counter-increment:p;background:var(--cal);border:3px solid var(--tinta);border-radius:14px;padding:24px;box-shadow:7px 7px 0 var(--tinta)}
+.passos li::before{content:counter(p);font:400 56px var(--t);color:var(--letreiro);display:block;line-height:1}
+.passos strong{font-size:22px}
+footer{background:var(--tinta);color:var(--cal);text-align:center;padding:52px 22px}
+footer h2{font-size:clamp(24px,3.6vw,40px);color:var(--sol)}
+footer p{max-width:60ch;margin:16px auto 0}
+footer small{display:block;margin-top:26px;opacity:.6}
+@media(max-width:900px){.projeto{grid-template-columns:minmax(0,1fr);padding-top:56px;padding-bottom:56px;gap:28px}.projeto>div:first-child{position:static}
+  .rua{justify-content:flex-start}.loja{flex-basis:62%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<main>
-<h1>Sites e sistemas simples para pequenos negócios</h1>
-<p>Cinco projetos de demonstração, feitos para mostrar o que posso criar para o seu negócio.</p>
+<header class="ceu">
+  <div class="intro">
+    <h1>Seu negócio <em>de portas abertas</em> na internet</h1>
+    <p>Faço sites e sistemas para o comércio de bairro. Estes cinco estão funcionando: escolha uma porta, entre e mexa à vontade.</p>
+  </div>
+  <nav class="rua" id="rua" aria-label="Projetos"></nav>
+  <div class="calcada"></div>
+</header>
+<main id="projetos"></main>
+<section class="como">
+  <h2>Do balcão até o ar, sem complicação</h2>
+  <ol class="passos">
+    <li><strong>A conversa</strong><p>Você conta como atende hoje e onde perde tempo ou venda.</p></li>
+    <li><strong>O teste</strong><p>Você recebe uma primeira versão para clicar no próprio celular e dizer o que muda.</p></li>
+    <li><strong>No ar</strong><p>Ajusto, publico e mostro como usar no dia a dia.</p></li>
+  </ol>
+</section>
+<footer>
+  <h2>Qual vai ser a próxima porta?</h2>
+  <p>Gostou de alguma? Chame pelo perfil onde você encontrou este portfólio e conte como é o seu negócio.</p>
+  <small>Todos os negócios, pessoas, preços e números são fictícios. São projetos de demonstração, não trabalhos para clientes reais.</small>
+</footer>
+<script>
+// Ilustrações das vitrines
+const ARTE = {
+  cardapio: '<g stroke="#14112b" stroke-width="4" stroke-linejoin="round"><path d="M45 55q0-34 55-34t55 34z" fill="#eda544"/><path d="M40 58h120l-8 8-16-2-8 14-9-13H48z" fill="#ffc21c"/><rect x="42" y="68" width="116" height="17" rx="8" fill="#6b3418"/><path d="M45 88h110v5q0 11-14 11H59q-14 0-14-11z" fill="#e09a3e"/></g>',
+  agenda: '<g stroke="#14112b" stroke-width="4"><rect x="48" y="24" width="104" height="92" rx="10" fill="#fbf9f2"/><path d="M48 48h104" /><rect x="48" y="24" width="104" height="24" rx="10" fill="#e8402a"/><path d="M72 14v20M128 14v20" stroke-linecap="round"/></g><g fill="#c9c3da"><rect x="62" y="60" width="18" height="14"/><rect x="91" y="60" width="18" height="14"/><rect x="120" y="60" width="18" height="14"/><rect x="62" y="86" width="18" height="14"/><rect x="120" y="86" width="18" height="14"/></g><rect x="88" y="82" width="24" height="22" rx="4" fill="#1fa66a"/><path d="M93 93l5 5 9-10" fill="none" stroke="#fff" stroke-width="4"/>',
+  painel: '<rect x="40" y="22" width="120" height="96" rx="10" fill="#fbf9f2" stroke="#14112b" stroke-width="4"/><g fill="#c98500"><rect x="56" y="78" width="17" height="26"/><rect x="80" y="62" width="17" height="42"/><rect x="104" y="70" width="17" height="34"/><rect x="128" y="42" width="17" height="62"/></g><path d="M56 60l33-20 24 10 32-22" fill="none" stroke="#e8402a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
+  gastos: '<g stroke="#14112b" stroke-width="4" stroke-linejoin="round"><path d="M52 66l48-40 48 40v50H52z" fill="#fbf9f2"/><path d="M38 70l62-52 62 52" fill="none" stroke-linecap="round"/><circle cx="100" cy="84" r="23" fill="#ffc21c"/></g><text x="100" y="92" text-anchor="middle" font-size="23" font-weight="800" fill="#14112b">R$</text>',
+  barbearia: '<g stroke="#14112b" stroke-width="4"><rect x="80" y="26" width="40" height="86" fill="#fbf9f2"/><path d="M82 46l36-18M82 70l36-18M82 94l36-18M84 111l34-16" stroke="#e8402a" stroke-width="9"/><path d="M82 58l36-18M82 82l36-18M82 106l36-18" stroke="#274d7a" stroke-width="9"/><rect x="72" y="14" width="56" height="13" rx="4" fill="#ffc21c"/><rect x="72" y="112" width="56" height="13" rx="4" fill="#ffc21c"/></g>'
+};
+// [id, placa, fonte, parede, friso, altura, título, texto, o que tentar, como foi feito, pasta, fundo, texto, marca]
+const PROJETOS = [
+  {id: 'cardapio', placa: 'Lanches da Praça', fonte: '"Lilita One"', parede: '#ffc21c', friso: '#c22a1b', alto: 30,
+    titulo: 'Cardápio que monta o lanche', nome: 'Cardápio digital', src: '4-cardapio/index.html', fundo: '#c22a1b', texto: '#fbf9f2', marca: '#ffc21c', abre: 'celular',
+    sobre: 'Pedido por mensagem chega pela metade. Aqui o cliente monta, vê o preço e envia tudo pronto.',
+    tente: ['Toque em "Montar" e coloque bacon: o desenho do lanche muda', 'Troque entre entrega e retirada', 'Escolha "Dinheiro" e peça troco'], feito: 'Desenhos em SVG feitos sob medida, sem banco de imagens.'},
+  {id: 'agenda', placa: 'Agenda', fonte: 'Limelight', parede: '#9fd8cb', friso: '#0f2e2b', alto: 0,
+    titulo: 'Agendamento com a agenda do dono', nome: 'Agendamento online', src: '3-agendamento/index.html', fundo: '#0f2e2b', texto: '#f4efe4', marca: '#d8ab4e', abre: 'computador',
+    sobre: 'Chega de responder "tem horário às três?". O cliente marca sozinho e nada se repete.',
+    tente: ['Escolha serviço, dia e horário', 'Confirme e veja o nome chegar na agenda', 'Cancele e o horário volta a ficar livre'], feito: 'Também existe a versão com servidor em Python, senha e testes automáticos.'},
+  {id: 'painel', placa: 'Café Aurora', fonte: 'Figtree', parede: '#e9dccb', friso: '#4a2c1d', alto: 44,
+    titulo: 'Painel que conta o que a planilha esconde', nome: 'Painel de vendas', src: '5-painel-vendas/index.html', fundo: '#2a1f1a', texto: '#fbf5ef', marca: '#e0a128', abre: 'computador',
+    sobre: 'A planilha tem os números, mas não diz o que fazer. O painel mostra o campeão de vendas e o dia fraco.',
+    tente: ['Filtre os últimos 30 dias e compare', 'Clique em um produto', 'Baixe o relatório em Excel, com resumo e gráfico'], feito: 'Lê o arquivo no próprio navegador: os dados não saem do computador.'},
+  {id: 'gastos', placa: 'Gastos da Casa', fonte: 'Bungee', parede: '#b9c6ff', friso: '#2438a8', alto: 16,
+    titulo: 'Controle financeiro completo', nome: 'Controle financeiro', src: '1-gastos/index.html', fundo: '#dfe5ff', marca: '#2438a8', abre: 'computador',
+    sobre: 'Para saber para onde o dinheiro foi: lançamentos, contas fixas, limites, metas e gráficos.',
+    tente: ['Lance um gasto novo e veja os gráficos mudarem', 'Abra "Orçamentos" e "Metas"', 'Clique em um mês no gráfico'], feito: 'Versão completa em Python e banco de dados; aqui roda uma cópia com dados de exemplo.'},
+  {id: 'barbearia', placa: 'Dois Pentes', fonte: 'Limelight', parede: '#f3a2a0', friso: '#7a1f27', alto: 52,
+    titulo: 'Site que já chega vendendo', nome: 'Site para barbearia', src: '2-barbearia/index.html', fundo: '#f3d9d2', marca: '#7a1f27', abre: 'celular',
+    sobre: 'Preço, horário e endereço na primeira olhada, com o caminho direto para marcar.',
+    tente: ['Marque corte e barba e veja o desconto', 'Toque em "Marcar horário": o serviço já vai escolhido', 'Repare no aviso de aberto ou fechado'], feito: 'Página leve, sem imagens pesadas, pensada para celular.'}
+];
+const el = (tag, texto, classe) => { const e = document.createElement(tag); if (texto != null) e.textContent = texto; if (classe) e.className = classe; return e; };
 
-<article><a href="prints/1-gastos.png"><img src="prints/1-gastos.png" alt="Painel financeiro com saldo, gráficos e contas"></a>
-  <div><h2>Controle financeiro</h2><p>Para saber para onde vai o dinheiro: lançamentos, contas fixas, limites, metas e gráficos.</p></div></article>
+function moldura(p) {
+  const caixa = el('div'), troca = el('div', null, 'troca'), tela = el('div', null, 'tela'), f = el('iframe');
+  caixa.style.textAlign = 'center'; f.title = p.nome; f.loading = 'lazy'; f.src = p.src;
+  let modo = innerWidth < 700 ? 'celular' : p.abre;
+  const ajustar = () => {
+    const cabe = caixa.clientWidth - 24, [w, h] = modo === 'celular' ? [390, 760] : [1200, 780];
+    if (cabe <= 0) return;
+    const k = Math.min(1, cabe / w);
+    tela.className = 'tela ' + modo;
+    tela.style.width = w * k + (modo === 'celular' ? 24 : 20) + 'px'; tela.style.height = h * k + (modo === 'celular' ? 24 : 20) + 'px';
+    f.style.width = w + 'px'; f.style.height = h + 'px'; f.style.transform = `scale(${k})`;
+  };
+  for (const [id, rotulo] of [['celular', 'No celular'], ['computador', 'No computador']]) {
+    const b = el('button', rotulo); b.type = 'button'; b.setAttribute('aria-pressed', String(id === modo));
+    b.onclick = () => { modo = id; [...troca.children].forEach(x => x.setAttribute('aria-pressed', String(x === b))); ajustar(); };
+    troca.append(b);
+  }
+  tela.append(f); caixa.append(troca, tela);
+  new ResizeObserver(ajustar).observe(caixa);
+  return caixa;
+}
+for (const p of PROJETOS) {
+  const loja = el('button', null, 'loja'); loja.type = 'button';
+  loja.style.cssText = `--parede:${p.parede};--friso:${p.friso}`;
+  const placa = el('span', p.placa, 'placa'); placa.style.fontFamily = p.fonte + ',sans-serif';
+  const janela = el('span', null, 'janela'); janela.innerHTML = `<svg viewBox="0 0 200 140" aria-hidden="true">${ARTE[p.id]}</svg>`;
+  janela.style.marginBottom = p.alto + 'px';
+  const porta = el('span', null, 'porta');
+  loja.append(placa, el('span', null, 'toldo'), janela, porta, el('span', p.nome, 'nome'));
+  loja.onclick = () => document.getElementById(p.id).scrollIntoView();
+  document.getElementById('rua').append(loja);
 
-<article><a href="prints/2-barbearia.png"><img src="prints/2-barbearia.png" alt="Página de uma barbearia"></a>
-  <div><h2>Página de negócio local</h2><p>Preços, horários, endereço e botão de WhatsApp em uma página leve.</p><a href="2-barbearia/index.html">Abrir a página</a></div></article>
-
-<article><a href="prints/3-agendamento.png"><img src="prints/3-agendamento.png" alt="Tela para marcar horário"></a>
-  <div><h2>Agendamento online</h2><p>O cliente escolhe o horário livre e o dono vê a agenda do dia, com senha.</p><a href="prints/3-agenda-dono.png">Ver a tela do dono</a></div></article>
-
-<article><a href="prints/4-cardapio.png"><img src="prints/4-cardapio.png" alt="Cardápio digital com o pedido montado"></a>
-  <div><h2>Cardápio digital</h2><p>O cliente monta o pedido, vê o total e envia pronto pelo WhatsApp.</p><a href="4-cardapio/index.html">Abrir o cardápio</a></div></article>
-
-<article><a href="prints/5-painel.png"><img src="prints/5-painel.png" alt="Painel de vendas com gráficos"></a>
-  <div><h2>Painel de vendas</h2><p>A planilha de vendas vira total, média e gráficos, sem sair do navegador.</p><a href="5-painel-vendas/index.html">Abrir o painel</a></div></article>
-
-<footer>Negócios, pessoas e valores mostrados são fictícios. Nenhum destes projetos foi feito para um cliente real.</footer>
-</main>
+  const s = el('section', null, 'projeto'), texto = el('div'), lista = el('ul', null, 'tente'), acoes = el('div', null, 'acoes');
+  s.id = p.id; s.style.cssText = `--fundo:${p.fundo};--marca:${p.marca};${p.texto ? '--texto:' + p.texto : ''}`;
+  lista.append(...p.tente.map(t => el('li', t)));
+  const a = el('a', 'Abrir em tela cheia', 'botao'); a.href = p.src;
+  acoes.append(a);
+  texto.append(el('h2', p.titulo), el('p', p.sobre), lista, el('p', p.feito, 'feito'), acoes);
+  s.append(texto, moldura(p));
+  document.getElementById('projetos').append(s);
+}
+</script>
 </body>
 </html>
