@@ -20,7 +20,7 @@ em{color:var(--ouro)}
 .apoio,.lema{color:var(--fraco);font-size:18px;margin:18px 0 28px}
 #topo{padding:56px 0 8px}
 .bloco{padding-top:88px;scroll-margin-top:16px}
-.botao{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border:1px solid var(--texto);border-radius:40px;background:#0f0b0973;color:var(--texto);font-weight:600;text-decoration:none;backdrop-filter:blur(8px)}
+.botao{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border:1px solid var(--texto);border-radius:40px;background:#0f0b0973;color:var(--texto);font-weight:600;text-decoration:none}
 .botao.ouro{border-color:var(--ouro);background:var(--ouro);color:#0f0b09}
 .portas{display:grid;gap:18px;scroll-margin-top:60px}
 .porta,.querido,.foto{position:relative;display:block;overflow:hidden;border:0;padding:0;border-radius:32px;background:radial-gradient(90% 70% at 60% 35%,#5a3a22,#24160e 60%,#140d09)}
@@ -56,7 +56,7 @@ legend{color:var(--fraco);font-size:13px;letter-spacing:.18em;text-transform:upp
 #chegar .olho{margin:28px 0 4px}#chegar p{margin:6px 0 0}
 footer{margin-top:72px;padding-top:32px;border-top:1px solid var(--linha);color:var(--fraco);font-size:13px}
 footer a{color:var(--ouro)}
-.pilula{position:fixed;top:auto!important;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;display:flex;justify-content:space-between;max-width:512px;margin:auto;padding:7px;border:1px solid var(--linha);border-radius:50px;background:#0f0b09e6;backdrop-filter:blur(14px)}
+.pilula{position:fixed;top:auto!important;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;display:flex;justify-content:space-between;max-width:512px;margin:auto;padding:7px;border:1px solid var(--linha);border-radius:50px;background:#0f0b09e6}
 .pilula a{flex:1;text-align:center;padding:12px 6px;border-radius:40px;color:var(--texto);text-decoration:none;font-weight:600;font-size:15px}
 .pilula a.aqui{background:var(--texto);color:var(--fundo)}
 dialog{width:100%;max-width:none;height:calc(100dvh - 20px);max-height:none;margin:auto 0 0;padding:0;border:0;border-radius:14px 14px 0 0;background:var(--linho);color:var(--vinho);overflow:hidden}
@@ -87,3 +87,5 @@ model-viewer{background:radial-gradient(90% 70% at 50% 45%,#5a3a22,#24160e 60%,#
 @media(min-width:700px){dialog{max-width:560px;height:min(880px,calc(100dvh - 40px));margin:auto;border-radius:32px}}
 .porta img.real,.querido img.real,.foto img.real{transform:none;object-position:center}
 #aparelho{margin-top:-8px;padding:14px 18px;border:1px solid var(--linha);border-radius:20px;font-size:15px}#aparelho p{margin:0}#aparelho .botao{margin-top:12px;min-height:44px;max-width:100%;overflow-wrap:anywhere}
+/* Celular deitado: o 3D fica de um lado e o texto do outro */
+@media(max-height:480px) and (orientation:landscape){dialog{max-width:none;height:100dvh;border-radius:0}dialog[open]{flex-direction:row}.ficha{width:44%;overflow:auto;padding-top:64px}}

@@ -2,7 +2,7 @@
 (() => {
 const $ = id => document.getElementById(id);
 const el = (tag, texto, classe) => { const e = document.createElement(tag); if (texto) e.textContent = texto; if (classe) e.className = classe; return e; };
-const arquivo = p => `modelos/${p.id}.glb?v=3`, capa = p => p.foto || `modelos/${p.id}.webp`;
+const arquivo = p => `modelos/${p.id}.glb?v=4`, capa = p => p.foto || `modelos/${p.id}.webp`;
 const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // O aparelho: a página já abre na versão certa
@@ -21,13 +21,30 @@ const mv = $('mv');
 let aberto = null, falhou = false, tentativa = 0;
 if (calmo) mv.removeAttribute('auto-rotate');
 function pronto() {
+  clearTimeout(demora);
   // A medida vem do próprio modelo, em metros.
   const m = mv.getDimensions(), cm = v => Math.round(v * 100);
   const tamanho = `Tamanho real: ${cm(Math.max(m.x, m.z))} cm de largura e ${cm(m.y)} cm de altura.`;
   $('ver').hidden = !mv.canActivateAR;
   $('aviso').textContent = tamanho + (mv.canActivateAR ? '' : ' ' + meu.aviso);
 }
-function erro() { falhou = true; $('aviso').textContent = 'Não foi possível carregar o 3D. Confira a internet e abra de novo.'; }
+// O visualizador 3D pesa cerca de 1 MB: só é baixado quando a página já abriu, ou no primeiro toque num prato.
+let visualizador = null;
+function carregarVisualizador() {
+  if (visualizador) return;
+  visualizador = el('script'); visualizador.type = 'module';
+  visualizador.src = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js';
+  // Falhou (internet caiu): na próxima vez tenta de novo, com outro endereço.
+  visualizador.onerror = () => { visualizador.remove(); visualizador = null; erro(); };
+  if (quedas++) visualizador.src += '?t=' + quedas;
+  document.head.append(visualizador);
+}
+let quedas = 0, demora;
+// Internet fraca ou economia de dados: não baixa nada antes da pessoa pedir.
+// O iPhone não informa a rede; lá, uma página que demorou mais de 3 segundos para abrir já conta como lenta.
+const rede = navigator.connection || {}, fraca = () => rede.saveData || /2g|3g/.test(rede.effectiveType) || performance.now() > 3000;
+addEventListener('load', () => { if (!fraca()) setTimeout(carregarVisualizador, 2000); });
+function erro() { clearTimeout(demora); falhou = true; $('aviso').textContent = 'Não foi possível carregar o 3D. Confira a internet e abra de novo.'; }
 function abrir(p) {
   $('titulo').textContent = p.nome;
   $('valor').textContent = 'R$ ' + p.preco;
@@ -42,9 +59,17 @@ function abrir(p) {
   if (falhou) tentativa++;
   falhou = false; aberto = p.id;
   mv.setAttribute('src', arquivo(p) + (tentativa ? '&t=' + tentativa : ''));
-  // O visualizador vem da internet. Se ele não chegou, diz isso em vez de esperar para sempre.
-  setTimeout(() => { if (!customElements.get('model-viewer')) erro(); }, 8000);
+  carregarVisualizador();
+  // Trocou rápido e voltou ao prato que já estava pronto: o visualizador não avisa, então conferimos.
+  if (mv.updateComplete) mv.updateComplete.then(() => { if (aberto === p.id && mv.loaded && !falhou) pronto(); });
+  // Em internet lenta, avisa que ainda está baixando em vez de parecer travado.
+  clearTimeout(demora);
+  demora = setTimeout(() => { $('aviso').textContent = 'A internet está lenta. O 3D ainda está carregando...'; }, 10000);
 }
+mv.addEventListener('progress', e => {
+  const parte = e.detail.totalProgress;
+  if (!falhou && !mv.loaded && parte < 1) $('aviso').textContent = `Carregando o 3D... ${Math.round(parte * 100)}%`;
+});
 mv.addEventListener('load', () => {
   // Copo se olha de frente; prato se olha mais de cima.
   const m = mv.getDimensions();
@@ -58,7 +83,7 @@ $('janela').addEventListener('click', e => { if (e.target === $('janela')) $('ja
 
 // O cardápio
 const id = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\W+/g, '-');
-const imagem = p => { const i = el('img'); i.src = capa(p); i.alt = ''; i.loading = 'lazy'; if (p.secao === 'Bebidas') i.className = 'copo'; if (p.foto) i.className = 'real'; return i; };
+const imagem = p => { const i = el('img'); i.src = capa(p); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.width = 650; i.height = 650; if (p.secao === 'Bebidas') i.className = 'copo'; if (p.foto) i.className = 'real'; return i; };
 const botaoVer = p => { const b = el('button', 'Ver na sua mesa ↗', 'botao'); b.type = 'button'; b.onclick = () => abrir(p); return b; };
 // Os cartões grandes que levam a cada parte: título, nome do botão e o prato da foto.
 const PORTAS = {'Da brasa': ['À brasa', 'Ver as carnes', 'ancho'], 'Pratos da casa': ['No prato', 'Ver os pratos', 'salmao'], 'Lanches': ['No pão', 'Ver os lanches', 'burger'], 'Bebidas': ['Na jarra', 'Ver as bebidas', 'jarra']};

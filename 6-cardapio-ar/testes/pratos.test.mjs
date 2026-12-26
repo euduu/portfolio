@@ -11,7 +11,7 @@ for (const [nome, lado] of Object.entries(PRATOS)) {
     assert.ok(Math.abs(Math.max(m.largura, m.profundidade) - lado) < .005, `lado ${Math.max(m.largura, m.profundidade)}`);
     assert.ok(Math.abs(m.minY) < .001, `minY ${m.minY}`);
     assert.ok(glb.json.images.length > 0);
-    assert.ok(arquivo.length < 5 * 1024 * 1024, `${arquivo.length} bytes`);
+    assert.ok(arquivo.length < 1.6 * 1024 * 1024, `${arquivo.length} bytes`);
   });
 }
 
@@ -23,13 +23,13 @@ test('modelo baixado tem autor, licença e link; os nossos não', async () => {
   }
 });
 
-test('toda foto existe, é JPEG e leve; item sem 3D tem foto', async () => {
+test('toda foto existe, é WebP e leve; item sem 3D tem foto', async () => {
   const {createRequire} = await import('node:module');
   for (const item of createRequire(import.meta.url)('../dados.js')) {
     if (item.semAR) assert.ok(item.foto, item.id);
     if (!item.foto) continue;
     const foto = readFileSync(new URL('../' + item.foto, import.meta.url));
-    assert.deepEqual([foto[0], foto[1]], [0xff, 0xd8], item.id);
-    assert.ok(foto.length < 250 * 1024, `${item.id} ${foto.length} bytes`);
+    assert.equal(foto.toString('latin1', 8, 12), 'WEBP', item.id);
+    assert.ok(foto.length < 120 * 1024, `${item.id} ${foto.length} bytes`);
   }
 });
