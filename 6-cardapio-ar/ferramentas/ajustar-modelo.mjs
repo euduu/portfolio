@@ -4,10 +4,29 @@ import {readFileSync, writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {lerGlb, escreverGlb, medidas} from './glb.mjs';
 
+// O iPhone descarta material sem luz (unlit). A cor passa a ser "luz própria": o visual continua o mesmo.
+export function comLuz(json) {
+  for (const m of json.materials || []) {
+    if (!m.extensions?.KHR_materials_unlit) continue;
+    const pbr = m.pbrMetallicRoughness || {}, cor = pbr.baseColorFactor || [1, 1, 1, 1];
+    m.emissiveFactor = cor.slice(0, 3);
+    if (pbr.baseColorTexture) m.emissiveTexture = pbr.baseColorTexture;
+    m.pbrMetallicRoughness = {baseColorFactor: [0, 0, 0, cor[3]], metallicFactor: 0, roughnessFactor: 1};
+    delete m.extensions.KHR_materials_unlit;
+    if (!Object.keys(m.extensions).length) delete m.extensions;
+  }
+  for (const lista of ['extensionsUsed', 'extensionsRequired']) {
+    if (!json[lista]) continue;
+    json[lista] = json[lista].filter(e => e !== 'KHR_materials_unlit');
+    if (!json[lista].length) delete json[lista];
+  }
+}
+
 export function ajustar(glb, larguraM) {
   const modelo = lerGlb(glb), {json, bin} = modelo;
   if (json.extensionsRequired?.includes('EXT_meshopt_compression'))
     throw new Error('Modelo comprimido com meshopt: a página não abre. Baixe de novo sem compressão.');
+  comLuz(json);
   const m = medidas(modelo);
   const k = larguraM / Math.max(m.largura, m.profundidade);
   // Um nó novo por fora de tudo: os vértices não são alterados.
