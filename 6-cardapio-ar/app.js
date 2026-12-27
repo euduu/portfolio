@@ -31,6 +31,7 @@ let tem3d = () => {
   tem3d = () => tem; return tem;
 };
 // Sem botão de câmera, diz o motivo.
+const contar = (nome, dados) => document.dispatchEvent(new CustomEvent(nome, {detail: dados}));   // para as animações
 const semCamera = () => (meu.camera ? 'A câmera não abriu neste aparelho.' : meu.aviso);
 
 // O visualizador pesa cerca de 1 MB: só é baixado quando a página já abriu, ou no primeiro toque num prato.
@@ -55,15 +56,19 @@ function pronto() {
   // A medida vem do próprio modelo, em metros.
   const m = mv.getDimensions(), cm = v => Math.round(v * 100);
   ver.hidden = !mv.canActivateAR;
+  if ($('janela').classList.contains('espera')) { $('janela').classList.remove('espera'); contar('prato-pronto', aberto); }
   avisar(`Tamanho real: ${cm(Math.max(m.x, m.z))} cm de largura e ${cm(m.y)} cm de altura.` + (mv.canActivateAR ? '' : ' ' + semCamera()));
 }
-function abrir(p) {
+function abrir(p, origem) {
   aberto = p;
   $('titulo').textContent = p.nome;
   $('valor').textContent = 'R$ ' + p.preco;
   $('texto').textContent = p.descricao;
   mv.setAttribute('alt', p.nome + ' em 3D');
+  // Enquanto o 3D não chega, a imagem do prato fica no lugar dele.
+  $('capa').src = `modelos/${p.id}.webp`; $('calor').style.transform = 'scaleX(.04)'; $('janela').classList.add('espera');
   $('janela').showModal();
+  contar('prato-abre', {prato: p, origem});
   if (!tem3d()) return erro('Este aparelho não consegue mostrar o prato em 3D.');
   clearTimeout(demora); lenta = false; ver.hidden = true;
   avisar('Carregando o 3D...');
@@ -79,6 +84,7 @@ function abrir(p) {
 }
 mv.addEventListener('progress', e => {
   // De 25 em 25%, para o leitor de tela não falar sem parar.
+  if (pedido && carregado !== pedido) $('calor').style.transform = `scaleX(${Math.max(.04, e.detail.totalProgress)})`;
   const parte = Math.floor(e.detail.totalProgress * 4) * 25;
   if (pedido && carregado !== pedido && parte > 0 && parte < 100) avisar(`${lenta ? 'A internet está lenta. ' : ''}Carregando o 3D... ${parte}%`);
 });
@@ -115,12 +121,14 @@ $('janela').addEventListener('click', e => { if (e.target === $('janela')) $('ja
 // O aviso de "fechou" pode chegar depois que o prato seguinte já abriu: aí o aviso de lentidão continua valendo.
 $('janela').addEventListener('close', () => { if (!$('janela').open) clearTimeout(demora); });
 
+window.CASA = {calmo, fraca, abrir};
+
 // O cardápio
 const id = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\W+/g, '-');
 const imagem = p => { const i = el('img'); i.loading = 'lazy'; i.decoding = 'async'; i.width = 650; i.height = 650; i.alt = ''; i.src = capa(p); if (p.secao === 'Bebidas') i.className = 'copo'; if (p.foto) i.className = 'real'; return i; };
-const botaoVer = p => { const b = el('button', 'Ver na sua mesa ↗', 'botao'); b.type = 'button'; b.onclick = () => abrir(p); return b; };
+const botaoVer = p => { const b = el('button', 'Ver na sua mesa ↗', 'botao'); b.type = 'button'; b.onclick = () => abrir(p, b.closest('article').querySelector('img')); return b; };
 // Os cartões grandes que levam a cada parte: título, nome do botão e o prato da foto.
-const PORTAS = {'Da brasa': ['À brasa', 'Ver as carnes', 'ancho'], 'Pratos da casa': ['No prato', 'Ver os pratos', 'salmao'], 'Lanches': ['No pão', 'Ver os lanches', 'burger'], 'Bebidas': ['Na jarra', 'Ver as bebidas', 'jarra']};
+const PORTAS = {'Da brasa': ['À brasa', 'Ver as carnes', 'picanha'], 'Pratos da casa': ['No prato', 'Ver os pratos', 'salmao'], 'Lanches': ['No pão', 'Ver os lanches', 'burger'], 'Bebidas': ['Na jarra', 'Ver as bebidas', 'jarra']};
 for (const [secao, [titulo, rotulo, prato]] of Object.entries(PORTAS)) {
   const porta = el('a', '', 'porta'), texto = el('div');
   porta.href = '#' + id(secao);
@@ -128,7 +136,7 @@ for (const [secao, [titulo, rotulo, prato]] of Object.entries(PORTAS)) {
   porta.append(imagem(ITENS.find(p => p.id === prato)), texto); $('portas').append(porta);
 }
 for (const nome of ['picanha', 'burger', 'frango', 'ancho']) {
-  const p = ITENS.find(x => x.id === nome), cartao = el('button', '', 'querido'); cartao.type = 'button'; cartao.onclick = () => abrir(p);
+  const p = ITENS.find(x => x.id === nome), cartao = el('button', '', 'querido'); cartao.type = 'button'; cartao.onclick = () => abrir(p, cartao.querySelector('img'));
   cartao.append(imagem(p), el('span', p.nome)); $('queridos').append(cartao);
 }
 let caixa;
@@ -137,7 +145,7 @@ for (const p of ITENS) {
     caixa = el('section', '', 'bloco'); caixa.id = id(p.secao); caixa.append(el('p', 'Cardápio', 'olho'), el('h2', p.secao)); $('cardapio').append(caixa);
   }
   const item = el('article'), foto = el(p.semAR ? 'div' : 'button', '', 'foto'), linha = el('div', '', 'linha');
-  if (!p.semAR) { foto.type = 'button'; foto.tabIndex = -1; foto.setAttribute('aria-hidden', 'true'); foto.onclick = () => abrir(p); }
+  if (!p.semAR) { foto.type = 'button'; foto.tabIndex = -1; foto.setAttribute('aria-hidden', 'true'); foto.onclick = () => abrir(p, foto.querySelector('img')); }
   foto.append(imagem(p));
   linha.append(el('h3', p.nome), el('span', 'R$ ' + p.preco, 'preco'));
   item.append(foto, linha, el('p', p.descricao));

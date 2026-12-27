@@ -10,9 +10,9 @@ body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.6 Inter,sys
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--ouro);outline-offset:3px}
-main{max-width:560px;margin:auto;padding:0 24px 120px;overflow:hidden}
+main{max-width:560px;margin:auto;padding:0 24px 120px;overflow:hidden;overflow:clip}
 h1,h2,h3{font-family:var(--t);font-weight:400;line-height:1.12;margin:0}
-h1{font-size:54px}h2{font-size:40px}h3{font-size:25px}
+h1{font-size:min(54px,15vw);white-space:nowrap}h2{font-size:40px}h3{font-size:25px}
 em{color:var(--ouro)}
 .caixa{text-transform:uppercase;font-size:36px}
 .olho{color:var(--fraco);font-size:13px;font-weight:600;letter-spacing:.28em;text-transform:uppercase;margin:0 0 14px}
@@ -68,7 +68,12 @@ dialog::backdrop{background:#000c}
 dialog form{position:absolute;top:10px;right:10px;z-index:2}
 .fechar{display:grid;place-items:center;width:46px;height:46px;border:1px solid var(--linha);border-radius:50%;background:#0f0b09b3;color:var(--texto)}
 .fechar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-model-viewer{display:block;flex:1;min-height:0;width:100%;height:auto;background:radial-gradient(90% 70% at 50% 45%,#5a3a22,#24160e 60%,#140d09);--poster-color:transparent}
+.palco{position:relative;flex:1;min-height:0;min-width:0;overflow:hidden;background:radial-gradient(90% 70% at 50% 45%,#5a3a22,#24160e 60%,#140d09)}
+model-viewer{position:absolute;inset:0;width:100%;height:100%;background:none;--poster-color:transparent;transition:opacity .35s}
+#capa{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;opacity:0;transition:opacity .35s}
+.anima model-viewer,.anima #capa{transition-delay:.4s}
+dialog.espera model-viewer{opacity:0;transition:none}dialog.espera #capa{opacity:1;transition:none}
+#calor{position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#ff5a1c,var(--ouro));transform-origin:0 0;opacity:0;transition:transform .3s,opacity .4s}.espera #calor{opacity:1}
 #ver{width:100%;margin:12px 0 10px;background:var(--ouro);border-color:var(--ouro);color:#0f0b09}
 #ver:disabled{opacity:.6}
 .ficha{padding:20px 24px calc(20px + env(safe-area-inset-bottom));overscroll-behavior:contain}
@@ -79,3 +84,50 @@ model-viewer{display:block;flex:1;min-height:0;width:100%;height:auto;background
 #aparelho{margin-top:-8px;padding:14px 18px;border:1px solid var(--linha);border-radius:20px;font-size:15px}#aparelho p{margin:0}#aparelho .botao{margin-top:12px;min-height:44px;max-width:100%;overflow-wrap:anywhere}
 /* Celular deitado: o 3D fica de um lado e o texto do outro */
 @media(max-height:480px) and (orientation:landscape){dialog{max-width:none;height:100dvh;border-radius:0}dialog[open]{flex-direction:row}.ficha{width:44%;overflow:auto;padding:64px max(24px,env(safe-area-inset-right)) 20px 24px}}
+
+/* A abertura: o prato que gira e a régua */
+#topo{position:relative}
+#giro{position:relative;width:100%;max-width:440px;margin:26px auto 0;padding-bottom:128px}
+#giro::before{content:"";position:absolute;inset:35% -12% -22%;background:radial-gradient(closest-side,#ff6a1a55,#ff3c0018 60%,#0000);opacity:var(--calor,.35);pointer-events:none}
+#giro canvas{position:relative;display:block;width:100%;aspect-ratio:400/302;touch-action:pan-y;cursor:grab}
+.regua{position:absolute;bottom:88px;height:34px;--p:1}
+.regua::before{content:"";position:absolute;inset:0 0 auto;height:14px;border:solid var(--ouro);border-width:0 1px;background:linear-gradient(var(--ouro),var(--ouro)) center/100% 1px no-repeat;transform:scaleX(var(--p))}
+.regua b{position:absolute;top:16px;left:50%;transform:translateX(-50%);font:400 30px/1 var(--t);color:var(--ouro);white-space:nowrap}
+#giro .botao{position:absolute;left:50%;bottom:0;transform:translateX(-50%);white-space:nowrap}
+.efeito{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.geral{position:fixed;z-index:30}
+.leve .efeito{display:none}
+/* A mesa da reserva */
+.mesa{display:grid;justify-items:center;gap:10px}
+.mesa svg{width:min(240px,70vw);overflow:visible}
+.mesa p{margin:0;font:400 20px var(--t);color:var(--ouro)}
+.tampo{fill:#2a1910;stroke:var(--linha)}.lugar circle{fill:#f3ebe0}.lugar circle+circle{fill:none;stroke:#0f0b0933}.lugar path{stroke:var(--ouro);stroke-width:2.5;stroke-linecap:round}
+.lugar{transition:transform .6s cubic-bezier(.3,1.5,.5,1)}
+.relogio{fill:var(--fundo);stroke:var(--ouro)}.hora,.minuto{stroke:var(--ouro);stroke-width:3;stroke-linecap:round;transform-origin:120px 120px;opacity:.25;transition:transform .9s cubic-bezier(.3,1.3,.5,1),opacity .4s}.minuto{stroke-width:1.5}
+.marcada .hora,.marcada .minuto{opacity:1}
+/* O marcador da barra */
+.pilula .marca{position:absolute;left:0;top:7px;bottom:7px;border-radius:40px;background:var(--texto);transition:transform .45s cubic-bezier(.3,1.3,.5,1),width .45s cubic-bezier(.3,1.3,.5,1)}
+.pilula.viva a{position:relative;transition:color .3s}.pilula.viva a.aqui{background:none}
+/* Só com movimento */
+.anima .letra{display:inline-block;white-space:pre;animation:acender 1.1s both cubic-bezier(.2,.8,.3,1)}
+@keyframes acender{from{opacity:0;color:#ff5a1c;text-shadow:0 0 34px #ff5a1c;transform:translateY(.22em) scale(1.12);filter:blur(7px)}45%{opacity:1;color:#ffb84d;text-shadow:0 0 26px #ff7a2a}}
+.acende{-webkit-mask:linear-gradient(100deg,#000 42%,#0000 58%) 100% 0/250% 100% no-repeat;mask:linear-gradient(100deg,#000 42%,#0000 58%) 100% 0/250% 100% no-repeat;color:#ff7a2a;padding-bottom:.18em;margin-bottom:-.18em;transition:mask-position 1.1s ease-out,-webkit-mask-position 1.1s ease-out,color 1.4s .3s}
+.acende.aceso{-webkit-mask-position:0 0;mask-position:0 0;color:inherit}
+.anima .botao{transition:transform .25s cubic-bezier(.3,1.6,.5,1)}.anima .botao:active{transform:scale(.95)}
+.anima .porta .botao{animation:none}
+.anima .trilho.arrasta{scroll-snap-type:none;cursor:grabbing;user-select:none}
+.anima .opcoes span{transition:background .25s,color .25s,transform .35s cubic-bezier(.3,1.8,.5,1)}.anima .opcoes input:checked+span{transform:scale(1.08)}
+.anima dialog[open]{animation:surge .25s}.anima dialog[open] .ficha{animation:sobe .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes surge{from{opacity:0}}
+.anima .espera #calor{box-shadow:0 0 18px 3px #ff5a1c}
+.anima #ver:not(:disabled){background:linear-gradient(100deg,var(--ouro) 40%,#ffe2a6 50%,var(--ouro) 60%) 120% 0/260% 100%;animation:brilho 2.8s 1s infinite}
+@keyframes brilho{40%,to{background-position:-60% 0}}
+@media(min-height:580px){
+.anima #cena{height:300vh;height:300svh}
+.anima #topo{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;padding:58px 0 92px}
+.anima #topo .olho{margin-bottom:8px}.anima #topo .lema{margin:10px 0 14px}.anima #topo #aparelho{margin:0;padding:10px 16px}
+.anima #topo>*{flex:none}
+.anima #giro{margin:auto;width:min(100%,52svh)}
+.anima #giro{padding:0}.anima #giro .regua{bottom:auto;top:calc(100% + 6px)}.anima #giro .botao{bottom:auto;top:calc(100% + 72px)}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}html{scroll-behavior:auto}}

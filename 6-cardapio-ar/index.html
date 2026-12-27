@@ -10,12 +10,17 @@
 </head>
 <body>
 <main>
-  <header id="topo">
+  <div id="cena"><header id="topo">
     <p class="olho">Carnes na brasa</p>
     <h1>Casa <em>Norte.</em></h1>
     <p class="lema">Veja o prato na sua mesa antes de pedir.</p>
     <div id="aparelho" role="status"><p></p><button type="button" class="botao" hidden>Copiar link</button></div>
-  </header>
+    <div id="giro">
+      <canvas role="img" aria-label="Bisteca à fiorentina, 32 cm de largura"></canvas>
+      <div class="regua" aria-hidden="true"><b></b></div>
+      <button type="button" class="botao ouro">Ver na sua mesa</button>
+    </div>
+  </header></div>
   <div id="portas" class="portas"></div>
   <section class="bloco">
     <p class="olho">Conheça</p>
@@ -52,10 +57,10 @@
 <nav class="pilula" aria-label="Principal"><a href="#portas">Cardápios</a><a href="#reserva">Reservar</a><a href="#chegar">Como chegar</a></nav>
 <dialog id="janela" aria-labelledby="titulo">
   <form method="dialog"><button class="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
-  <model-viewer id="mv" ar ar-scale="fixed" ar-modes="webxr scene-viewer quick-look" camera-controls disable-zoom touch-action="none" max-camera-orbit="auto 88deg auto" auto-rotate camera-orbit="20deg 78deg 105%" field-of-view="26deg" shadow-intensity="1" shadow-softness=".7" environment-image="neutral" interaction-prompt="none">
+  <div class="palco"><model-viewer id="mv" ar ar-scale="fixed" ar-modes="webxr scene-viewer quick-look" camera-controls disable-zoom touch-action="none" max-camera-orbit="auto 88deg auto" auto-rotate camera-orbit="20deg 78deg 105%" field-of-view="26deg" shadow-intensity="1" shadow-softness=".7" environment-image="neutral" interaction-prompt="none">
     <span slot="ar-button"></span>
     <span slot="progress-bar"></span>
-  </model-viewer>
+  </model-viewer><img id="capa" alt="" width="700" height="900"><i id="calor" aria-hidden="true"></i></div>
   <div class="ficha">
     <div class="linha"><h2 id="titulo"></h2><span id="valor" class="preco"></span></div>
     <p id="texto"></p>
@@ -68,6 +73,8 @@
 <script src="reserva.js"></script>
 <script src="aparelho.js"></script>
 <script src="app.js"></script>
+<script defer fetchpriority="low" src="giro.js"></script>
+<script defer fetchpriority="low" src="animacoes.js"></script>
 <script src="../voltar.js"></script>
 </body>
 </html>
