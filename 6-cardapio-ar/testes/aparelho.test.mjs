@@ -38,3 +38,12 @@ test('computador: avisa para abrir no celular', () => {
     assert.match(a.aviso, /celular/);
   }
 });
+
+test('app do Google no iPhone não abre a câmera: manda abrir no Safari', () => {
+  const a = aparelho(iphone + ' GSA/340.0', 5, false);
+  assert.equal(a.camera, false); assert.match(a.aviso, /Safari/);
+});
+test('Firefox no Android não abre a câmera: manda abrir no Chrome', () => {
+  const a = aparelho('Mozilla/5.0 (Android 14; Mobile; rv:130.0) Gecko/130.0 Firefox/130.0', 5, false);
+  assert.equal(a.sistema, 'android'); assert.equal(a.camera, false); assert.match(a.aviso, /Chrome/);
+});

@@ -19,6 +19,13 @@ test('data passada é recusada e hoje vale', () => {
   assert.equal(mensagemReserva({...cheia, data: '2026-12-25'}, '2026-12-26').falta, 'Escolha uma data a partir de hoje.');
   assert.ok(mensagemReserva({...cheia, data: '2026-12-26'}, '2026-12-26').texto);
 });
+test('horário de hoje que já passou é recusado; mais tarde ou outro dia vale', () => {
+  const hoje = {...cheia, data: '2026-12-26', hora: '19:30'};
+  assert.match(mensagemReserva(hoje, '2026-12-26', '19:30').falta, /já passou/);
+  assert.match(mensagemReserva(hoje, '2026-12-26', '23:10').falta, /já passou/);
+  assert.ok(mensagemReserva(hoje, '2026-12-26', '19:29').texto);
+  assert.ok(mensagemReserva({...hoje, data: '2026-12-27'}, '2026-12-26', '23:10').texto);
+});
 test('reserva completa vai com nome, data, hora e pessoas', () => {
   const {texto} = mensagemReserva(cheia, '2026-12-26');
   for (const parte of ['Ana', '10/01/2027', '20:00', '2 pessoas']) assert.ok(texto.includes(parte), parte);

@@ -2,8 +2,7 @@
 @font-face{font-family:Playfair;font-style:italic;src:url(fontes/playfair-display-latin-400-italic.woff2) format('woff2');font-display:swap}
 @font-face{font-family:Inter;src:url(fontes/inter-latin-400-normal.woff2) format('woff2');font-display:swap}
 @font-face{font-family:Inter;font-weight:600;src:url(fontes/inter-latin-600-normal.woff2) format('woff2');font-display:swap}
-:root{--fundo:#0f0b09;--texto:#f3ebe0;--fraco:#a49d94;--ouro:#d9a441;--linha:#f3ebe030;--vinho:#2b1a10;--linho:#f3ebe0;--t:Playfair,Georgia,serif;--lado:24px;--pano:radial-gradient(90% 70% at 50% 40%,#f1ece4,#d9d2c7)}
-.ficha .preco{color:var(--vinho)}.ficha p{margin:6px 0 0}.ficha h2{font-size:30px}.ficha .linha{justify-content:space-between}
+:root{--fundo:#0f0b09;--texto:#f3ebe0;--fraco:#a49d94;--ouro:#d9a441;--linha:#f3ebe030;--t:Playfair,Georgia,serif}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth;background:var(--fundo)}
@@ -40,6 +39,7 @@ article{padding:28px 0 36px;border-bottom:1px solid var(--linha)}
 article p{color:var(--fraco);margin:8px 0 0}
 article .harmonia{font:italic 400 17px var(--t)}
 article .botao{margin-top:18px}
+article .sofoto{font-size:14px}
 #form{display:grid;gap:20px}
 .campo{display:block;color:var(--fraco);font-size:13px;letter-spacing:.18em;text-transform:uppercase}
 .campo input{display:block;width:100%;margin-top:8px;padding:14px 18px;border:1px solid var(--linha);border-radius:16px;background:#1a1411;color-scheme:dark;letter-spacing:0;text-transform:none;font-size:16px}
@@ -57,35 +57,25 @@ legend{color:var(--fraco);font-size:13px;letter-spacing:.18em;text-transform:upp
 footer{margin-top:72px;padding-top:32px;border-top:1px solid var(--linha);color:var(--fraco);font-size:13px}
 footer a{color:var(--ouro)}
 .pilula{position:fixed;top:auto!important;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;display:flex;justify-content:space-between;max-width:512px;margin:auto;padding:7px;border:1px solid var(--linha);border-radius:50px;background:#0f0b09e6}
-.pilula a{flex:1;text-align:center;padding:12px 6px;border-radius:40px;color:var(--texto);text-decoration:none;font-weight:600;font-size:15px}
+.pilula a{flex:1 0 auto;white-space:nowrap;text-align:center;padding:12px 6px;border-radius:40px;color:var(--texto);text-decoration:none;font-weight:600;font-size:clamp(13px,3.9vw,15px)}
 .pilula a.aqui{background:var(--texto);color:var(--fundo)}
-dialog{width:100%;max-width:none;height:calc(100dvh - 20px);max-height:none;margin:auto 0 0;padding:0;border:0;border-radius:14px 14px 0 0;background:var(--linho);color:var(--vinho);overflow:hidden}
+/* A janela do 3D */
+html:has(dialog[open]){overflow:hidden}
+dialog{width:100%;max-width:none;height:calc(100dvh - 20px);max-height:none;margin:auto 0 0;padding:0;border:0;border-radius:32px 32px 0 0;background:var(--fundo);color:var(--texto);overflow:hidden}
 dialog[open]{display:flex;flex-direction:column;animation:sobe .32s cubic-bezier(.2,.8,.2,1)}
-dialog::backdrop{background:#160506cc}
-@keyframes sobe{from{transform:translateY(100%)}}
-dialog :focus-visible{outline-color:var(--vinho)}
-dialog form{position:absolute;top:10px;right:10px;z-index:2}
-.fechar{display:grid;place-items:center;width:46px;height:46px;border:0;border-radius:50%;background:#ffffffb3;color:var(--vinho)}
-model-viewer{display:block;flex:1;min-height:0;width:100%;height:auto;background:var(--pano);--poster-color:transparent}
-#ver{width:100%;margin:12px 0 10px;background:var(--vinho);color:#fff}
-.ficha{background:#f6f5f3;padding:20px var(--lado) calc(20px + env(safe-area-inset-bottom))}
-.ficha .linha{font-size:30px}
-.ficha #texto{margin-top:6px}
-#aviso{min-height:1.5em;font-weight:600}
-.ficha small{font-size:14px}
-
-/* Tablet deitado e computador: a mesa fica à esquerda e o cardápio passa à direita */
-/* Tela do 3D no mesmo tom escuro do resto */
-dialog{background:var(--fundo);color:var(--texto);border-radius:32px 32px 0 0}
 dialog::backdrop{background:#000c}
-dialog :focus-visible{outline-color:var(--ouro)}
-model-viewer{background:radial-gradient(90% 70% at 50% 45%,#5a3a22,#24160e 60%,#140d09)}
-.ficha{background:var(--fundo)}.ficha .preco{color:var(--ouro)}.ficha #texto,.ficha small{color:var(--fraco)}
-.fechar{background:#0f0b09b3;color:var(--texto);border:1px solid var(--linha);font-size:26px;line-height:1}
-#ver{background:var(--ouro);border-color:var(--ouro);color:#0f0b09}
+@keyframes sobe{from{transform:translateY(100%)}}
+dialog form{position:absolute;top:10px;right:10px;z-index:2}
+.fechar{display:grid;place-items:center;width:46px;height:46px;border:1px solid var(--linha);border-radius:50%;background:#0f0b09b3;color:var(--texto)}
 .fechar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+model-viewer{display:block;flex:1;min-height:0;width:100%;height:auto;background:radial-gradient(90% 70% at 50% 45%,#5a3a22,#24160e 60%,#140d09);--poster-color:transparent}
+#ver{width:100%;margin:12px 0 10px;background:var(--ouro);border-color:var(--ouro);color:#0f0b09}
+#ver:disabled{opacity:.6}
+.ficha{padding:20px 24px calc(20px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+.ficha h2{font-size:30px}.ficha p{margin:6px 0 0}.ficha #texto,.ficha small{color:var(--fraco)}.ficha small{font-size:14px}
+#aviso{min-height:1.5em;font-weight:600}
 @media(min-width:700px){dialog{max-width:560px;height:min(880px,calc(100dvh - 40px));margin:auto;border-radius:32px}}
 .porta img.real,.querido img.real,.foto img.real{transform:none;object-position:center}
 #aparelho{margin-top:-8px;padding:14px 18px;border:1px solid var(--linha);border-radius:20px;font-size:15px}#aparelho p{margin:0}#aparelho .botao{margin-top:12px;min-height:44px;max-width:100%;overflow-wrap:anywhere}
 /* Celular deitado: o 3D fica de um lado e o texto do outro */
-@media(max-height:480px) and (orientation:landscape){dialog{max-width:none;height:100dvh;border-radius:0}dialog[open]{flex-direction:row}.ficha{width:44%;overflow:auto;padding-top:64px}}
+@media(max-height:480px) and (orientation:landscape){dialog{max-width:none;height:100dvh;border-radius:0}dialog[open]{flex-direction:row}.ficha{width:44%;overflow:auto;padding:64px max(24px,env(safe-area-inset-right)) 20px 24px}}

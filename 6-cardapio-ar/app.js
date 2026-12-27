@@ -9,7 +9,7 @@ const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const meu = aparelho(navigator.userAgent, navigator.maxTouchPoints, document.createElement('a').relList.supports('ar'));
 $('aparelho').querySelector('p').textContent = meu.aviso;
 const copiar = $('aparelho').querySelector('button');
-copiar.hidden = !(meu.sistema === 'iphone' && !meu.camera);
+copiar.hidden = meu.camera || meu.sistema === 'outro';
 copiar.onclick = async () => {
   const link = location.origin + location.pathname;
   try { await navigator.clipboard.writeText(link); copiar.textContent = 'Link copiado'; }
@@ -17,73 +17,107 @@ copiar.onclick = async () => {
 };
 
 // O 3D
-const mv = $('mv');
-let aberto = null, falhou = false, tentativa = 0;
+const mv = $('mv'), ver = $('ver');
+let aberto = null;      // o prato na janela
+let pedido = null;      // o endereço que o visualizador está buscando
+let carregado = null;   // o endereço que ele terminou de mostrar
+let lenta = false, demora, visualizador = null, quedas = 0;
+const falhas = {};      // quantas vezes cada prato falhou: muda só o endereço dele, para baixar de novo
 if (calmo) mv.removeAttribute('auto-rotate');
+const avisar = texto => { if ($('aviso').textContent !== texto) $('aviso').textContent = texto; };
+let tem3d = () => {
+  const tela = document.createElement('canvas').getContext('webgl2'), tem = !!tela;
+  if (tela) tela.getExtension('WEBGL_lose_context')?.loseContext();
+  tem3d = () => tem; return tem;
+};
+// Sem botão de câmera, diz o motivo.
+const semCamera = () => (meu.camera ? 'A câmera não abriu neste aparelho.' : meu.aviso);
+
+// O visualizador pesa cerca de 1 MB: só é baixado quando a página já abriu, ou no primeiro toque num prato.
+function carregarVisualizador() {
+  if (visualizador) return;
+  const s = visualizador = el('script'); s.type = 'module'; s.crossOrigin = 'anonymous';
+  s.src = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js' + (quedas ? '?t=' + quedas : '');
+  // Falhou (internet caiu): na próxima vez tenta de novo, com outro endereço.
+  s.onerror = () => { s.remove(); visualizador = null; quedas++; erro(); };
+  document.head.append(s);
+}
+// Internet fraca, economia de dados ou página dentro da vitrine: não baixa nada antes da pessoa pedir.
+// O iPhone não informa a rede; lá, uma página que demorou mais de 3 segundos para abrir já conta como lenta.
+const rede = navigator.connection || {}, fraca = () => rede.saveData || /2g|3g/.test(rede.effectiveType) || performance.now() > 3000;
+addEventListener('load', () => { if (window.top === window && !fraca() && tem3d()) setTimeout(carregarVisualizador, 2000); });
+
+function erro(texto = 'Não foi possível carregar o 3D. Confira a internet e abra de novo.') {
+  clearTimeout(demora); ver.hidden = true; avisar(texto);
+}
 function pronto() {
   clearTimeout(demora);
   // A medida vem do próprio modelo, em metros.
   const m = mv.getDimensions(), cm = v => Math.round(v * 100);
-  const tamanho = `Tamanho real: ${cm(Math.max(m.x, m.z))} cm de largura e ${cm(m.y)} cm de altura.`;
-  $('ver').hidden = !mv.canActivateAR;
-  $('aviso').textContent = tamanho + (mv.canActivateAR ? '' : ' ' + meu.aviso);
+  ver.hidden = !mv.canActivateAR;
+  avisar(`Tamanho real: ${cm(Math.max(m.x, m.z))} cm de largura e ${cm(m.y)} cm de altura.` + (mv.canActivateAR ? '' : ' ' + semCamera()));
 }
-// O visualizador 3D pesa cerca de 1 MB: só é baixado quando a página já abriu, ou no primeiro toque num prato.
-let visualizador = null;
-function carregarVisualizador() {
-  if (visualizador) return;
-  visualizador = el('script'); visualizador.type = 'module';
-  visualizador.src = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js';
-  // Falhou (internet caiu): na próxima vez tenta de novo, com outro endereço.
-  visualizador.onerror = () => { visualizador.remove(); visualizador = null; erro(); };
-  if (quedas++) visualizador.src += '?t=' + quedas;
-  document.head.append(visualizador);
-}
-let quedas = 0, demora;
-// Internet fraca ou economia de dados: não baixa nada antes da pessoa pedir.
-// O iPhone não informa a rede; lá, uma página que demorou mais de 3 segundos para abrir já conta como lenta.
-const rede = navigator.connection || {}, fraca = () => rede.saveData || /2g|3g/.test(rede.effectiveType) || performance.now() > 3000;
-addEventListener('load', () => { if (!fraca()) setTimeout(carregarVisualizador, 2000); });
-function erro() { clearTimeout(demora); falhou = true; $('aviso').textContent = 'Não foi possível carregar o 3D. Confira a internet e abra de novo.'; }
 function abrir(p) {
+  aberto = p;
   $('titulo').textContent = p.nome;
   $('valor').textContent = 'R$ ' + p.preco;
   $('texto').textContent = p.descricao;
   mv.setAttribute('alt', p.nome + ' em 3D');
   $('janela').showModal();
-  // Mesmo item já carregado: o modelo não avisa de novo, então mostramos o estado na hora.
-  if (aberto === p.id && mv.loaded && !falhou) return pronto();
-  $('ver').hidden = true;
-  $('aviso').textContent = 'Carregando o 3D...';
-  // Depois de uma falha, um endereço diferente obriga a baixar de novo.
-  if (falhou) tentativa++;
-  falhou = false; aberto = p.id;
-  mv.setAttribute('src', arquivo(p) + (tentativa ? '&t=' + tentativa : ''));
+  if (!tem3d()) return erro('Este aparelho não consegue mostrar o prato em 3D.');
+  clearTimeout(demora); lenta = false; ver.hidden = true;
+  avisar('Carregando o 3D...');
+  mv.setAttribute('src', arquivo(p) + (falhas[p.id] ? '&t=' + falhas[p.id] : ''));
   carregarVisualizador();
-  // Trocou rápido e voltou ao prato que já estava pronto: o visualizador não avisa, então conferimos.
-  if (mv.updateComplete) mv.updateComplete.then(() => { if (aberto === p.id && mv.loaded && !falhou) pronto(); });
+  // O visualizador junta trocas rápidas numa só. Depois que ele assume o endereço, vemos se é o que já está na tela.
+  Promise.resolve(mv.updateComplete).then(() => {
+    const atual = mv.getAttribute('src');
+    if (atual !== pedido) { pedido = atual; carregado = null; } else if (carregado === atual) pronto();
+  });
   // Em internet lenta, avisa que ainda está baixando em vez de parecer travado.
-  clearTimeout(demora);
-  demora = setTimeout(() => { $('aviso').textContent = 'A internet está lenta. O 3D ainda está carregando...'; }, 10000);
+  demora = setTimeout(() => { lenta = true; avisar('A internet está lenta. O 3D ainda está carregando...'); }, 10000);
 }
 mv.addEventListener('progress', e => {
-  const parte = e.detail.totalProgress;
-  if (!falhou && !mv.loaded && parte < 1) $('aviso').textContent = `Carregando o 3D... ${Math.round(parte * 100)}%`;
+  // De 25 em 25%, para o leitor de tela não falar sem parar.
+  const parte = Math.floor(e.detail.totalProgress * 4) * 25;
+  if (pedido && carregado !== pedido && parte > 0 && parte < 100) avisar(`${lenta ? 'A internet está lenta. ' : ''}Carregando o 3D... ${parte}%`);
 });
-mv.addEventListener('load', () => {
-  // Copo se olha de frente; prato se olha mais de cima.
+mv.addEventListener('load', e => {
   const m = mv.getDimensions();
+  // Um download cancelado também avisa "pronto": só vale o do prato aberto, e com o modelo na tela.
+  if (e.detail.url !== mv.getAttribute('src') || !(m.x > 0)) return;
+  carregado = pedido = e.detail.url;
+  // Copo se olha de frente; prato se olha mais de cima.
   mv.cameraOrbit = `20deg ${m.y > Math.max(m.x, m.z) ? 78 : 56}deg 105%`; mv.jumpCameraToGoal();
   pronto();
 });
-$('ver').onclick = () => mv.activateAR();
-mv.addEventListener('error', e => { if (e.detail && e.detail.type === 'loadfailure') erro(); });
-$('janela').addEventListener('click', e => { if (e.target === $('janela')) $('janela').close(); });
+mv.addEventListener('error', e => {
+  const tipo = e.detail && e.detail.type;
+  if (tipo !== 'loadfailure' && tipo !== 'webglcontextlost') return;
+  if (aberto) falhas[aberto.id] = (falhas[aberto.id] || 0) + 1;
+  carregado = null;
+  if (tipo === 'loadfailure') erro(); else erro('O aparelho ficou sem memória para o 3D. Feche e abra de novo.');
+});
 
+// A câmera
+ver.onclick = async () => {
+  if (ver.disabled) return;
+  // No iPhone o prato é convertido na hora, e isso pode levar alguns segundos.
+  const src = carregado; ver.disabled = true; avisar('Preparando a câmera...');
+  let abriu = true;
+  try { await mv.activateAR(); } catch { abriu = false; }
+  ver.disabled = false;
+  if (carregado && carregado === src) { pronto(); if (!abriu) avisar('A câmera não abriu. Tente de novo.'); }
+};
+// O Android só avisa depois que não conseguiu abrir.
+mv.addEventListener('ar-status', e => { if (e.detail.status === 'failed') setTimeout(() => { if (carregado) pronto(); }); });
+$('janela').addEventListener('click', e => { if (e.target === $('janela')) $('janela').close(); });
+// O aviso de "fechou" pode chegar depois que o prato seguinte já abriu: aí o aviso de lentidão continua valendo.
+$('janela').addEventListener('close', () => { if (!$('janela').open) clearTimeout(demora); });
 
 // O cardápio
 const id = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\W+/g, '-');
-const imagem = p => { const i = el('img'); i.src = capa(p); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.width = 650; i.height = 650; if (p.secao === 'Bebidas') i.className = 'copo'; if (p.foto) i.className = 'real'; return i; };
+const imagem = p => { const i = el('img'); i.loading = 'lazy'; i.decoding = 'async'; i.width = 650; i.height = 650; i.alt = ''; i.src = capa(p); if (p.secao === 'Bebidas') i.className = 'copo'; if (p.foto) i.className = 'real'; return i; };
 const botaoVer = p => { const b = el('button', 'Ver na sua mesa ↗', 'botao'); b.type = 'button'; b.onclick = () => abrir(p); return b; };
 // Os cartões grandes que levam a cada parte: título, nome do botão e o prato da foto.
 const PORTAS = {'Da brasa': ['À brasa', 'Ver as carnes', 'ancho'], 'Pratos da casa': ['No prato', 'Ver os pratos', 'salmao'], 'Lanches': ['No pão', 'Ver os lanches', 'burger'], 'Bebidas': ['Na jarra', 'Ver as bebidas', 'jarra']};
@@ -102,15 +136,18 @@ for (const p of ITENS) {
   if (!caixa || caixa.id !== id(p.secao)) {
     caixa = el('section', '', 'bloco'); caixa.id = id(p.secao); caixa.append(el('p', 'Cardápio', 'olho'), el('h2', p.secao)); $('cardapio').append(caixa);
   }
-  const item = el('article'), foto = el('button', '', 'foto'), linha = el('div', '', 'linha');
-  foto.type = 'button'; foto.tabIndex = -1; foto.setAttribute('aria-hidden', 'true'); if (!p.semAR) foto.onclick = () => abrir(p); foto.append(imagem(p));
+  const item = el('article'), foto = el(p.semAR ? 'div' : 'button', '', 'foto'), linha = el('div', '', 'linha');
+  if (!p.semAR) { foto.type = 'button'; foto.tabIndex = -1; foto.setAttribute('aria-hidden', 'true'); foto.onclick = () => abrir(p); }
+  foto.append(imagem(p));
   linha.append(el('h3', p.nome), el('span', 'R$ ' + p.preco, 'preco'));
   item.append(foto, linha, el('p', p.descricao));
   if (p.harmonizacao) item.append(el('p', 'Harmoniza com ' + p.harmonizacao, 'harmonia'));
-  if (!p.semAR) item.append(botaoVer(p)); caixa.append(item);
+  item.append(p.semAR ? el('p', 'Só foto, ainda sem 3D', 'sofoto') : botaoVer(p)); caixa.append(item);
   if (p.credito) {
-    const credito = el('p', `${p.nome}: modelo de ${p.credito.autor}, ${p.credito.licenca}. `), a = el('a', 'Original');
-    a.href = p.credito.link; credito.append(a); $('creditos').append(credito);
+    // A licença CC BY pede obra, autor, link da licença e o que foi mudado.
+    const credito = el('p', p.nome + ': '), obra = el('a', p.credito.obra), licenca = el('a', 'CC BY 4.0');
+    obra.href = p.credito.link; licenca.href = 'https://creativecommons.org/licenses/by/4.0/';
+    credito.append(obra, `, de ${p.credito.autor}, `, licenca, `. Modificado: ${p.credito.mudancas}.`); $('creditos').append(credito);
   }
 }
 
@@ -129,12 +166,13 @@ const opcoes = (alvo, nome, valores, marcado) => valores.forEach(v => {
 });
 opcoes('pessoas', 'pessoas', ['1', '2', '3', '4', '5', '6', '7', '8'], '2');
 opcoes('horas', 'hora', ['19:00', '19:30', '20:00', '20:30', '21:00', '21:30', '22:00']);
-const agora = new Date(), hoje = new Date(agora - agora.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-$('form').elements.data.min = hoje;
+// A data e a hora do aparelho da pessoa: 'AAAA-MM-DDTHH:MM'. Vista na hora do envio, porque a página pode ficar aberta de um dia para o outro.
+const agoraLocal = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
+$('form').elements.data.min = agoraLocal().slice(0, 10);
 $('form').addEventListener('input', () => { $('falta').textContent = ''; });
 $('form').onsubmit = e => {
   e.preventDefault();
-  const r = mensagemReserva(Object.fromEntries(new FormData(e.target)), hoje);
+  const r = mensagemReserva(Object.fromEntries(new FormData(e.target)), ...agoraLocal().split('T'));
   $('falta').textContent = r.falta || '';
   if (r.texto) window.open('https://wa.me/?text=' + encodeURIComponent(r.texto), '_blank', 'noopener');
 };

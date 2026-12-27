@@ -6,10 +6,11 @@ export function lerGlb(buffer) {
   let json, bin = Buffer.alloc(0);
   for (let p = 12; p < buffer.length;) {
     const tamanho = buffer.readUInt32LE(p), tipo = buffer.readUInt32LE(p + 4), dados = buffer.subarray(p + 8, p + 8 + tamanho);
-    if (tipo === JSON_) json = JSON.parse(dados.toString('utf8'));
+    if (tipo === JSON_) try { json = JSON.parse(dados.toString('utf8')); } catch { throw new Error('O arquivo GLB está estragado.'); }
     else if (tipo === BIN) bin = dados;
     p += 8 + tamanho;
   }
+  if (!json) throw new Error('O arquivo GLB está estragado.');
   return {json, bin};
 }
 
@@ -52,7 +53,10 @@ function pontos({json, bin}, indice) {
 }
 
 // Tamanho do modelo em metros, contando as transformações de cada parte.
-export function medidas(modelo) {
+export function medidas(glb) {
+  try { return medir(glb); } catch (e) { throw new Error('O modelo está estragado: ' + e.message); }
+}
+function medir(modelo) {
   const {json} = modelo;
   const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
   const visitar = (indice, pai) => {

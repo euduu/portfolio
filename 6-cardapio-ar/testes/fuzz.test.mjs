@@ -48,8 +48,11 @@ test('modelo estragado: 600 arquivos cortados ou trocados dão erro claro ou med
     let ruim = Buffer.from(bom);
     if (sorte() < .5) ruim = ruim.subarray(0, inteiro(0, ruim.length - 1));
     else for (let k = inteiro(1, 6); k--;) ruim[inteiro(0, 3000)] = inteiro(0, 255);
-    try { const m = medidas(lerGlb(ruim)); assert.equal(typeof m.largura, 'number'); }
-    catch (e) { assert.ok(e instanceof Error && e.message, 'erro sem mensagem'); }
+    let m, erro;
+    try { m = medidas(lerGlb(ruim)); } catch (e) { erro = e; }
+    // Fora do try: aqui uma verificação que falha derruba o teste.
+    if (erro) assert.match(erro.message, /GLB|modelo/i, 'erro que não explica: ' + erro.message);
+    else assert.equal(typeof m.largura, 'number');
   }
 });
 

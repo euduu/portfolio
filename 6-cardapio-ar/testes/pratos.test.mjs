@@ -19,7 +19,7 @@ test('modelo baixado tem autor, licença e link; os nossos não', async () => {
   const {createRequire} = await import('node:module');
   for (const item of createRequire(import.meta.url)('../dados.js')) {
     if (item.semAR || ['suco', 'jarra'].includes(item.id)) assert.equal(item.credito, null);
-    else assert.ok(item.credito.autor && item.credito.licenca && item.credito.link.startsWith('https://'), item.id);
+    else assert.ok(item.credito.obra && item.credito.autor && item.credito.mudancas && item.credito.link.startsWith('https://'), item.id);
   }
 });
 

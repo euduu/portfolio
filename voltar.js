@@ -26,7 +26,7 @@
     body>nav{top:44px!important}
     @media(min-width:861px){main>aside#pedido{top:120px;max-height:calc(100vh - 136px)}}
     #pedido{scroll-margin-top:128px!important}
-    #cardapio section{scroll-margin-top:108px!important}
+    ${pasta === '4-cardapio' ? '#cardapio section{scroll-margin-top:108px!important}' : ''}
     .lateral{top:44px!important}`;
   // Cria a barra e o botão, e coloca no topo da página.
   const barra = document.createElement('div'), link = document.createElement('a');
